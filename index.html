@@ -116,7 +116,7 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
   <div id="alerts"></div>
   <div class="legend">
     <span><i style="background:var(--go2)"></i>Bon pour débutants</span>
-    <span><i style="background:color-mix(in srgb,var(--mid) 55%,var(--bg))"></i>Confirmés seulement</span>
+    <span><i style="background:#f8e7a6"></i>Intermédiaires et confirmés</span>
     <span><i style="background:var(--pump)"></i>Pas de vent : pumping foil</span>
     <span><i style="background:color-mix(in srgb,var(--bad) 18%,var(--bg))"></i>Dangereux (rafales, vent de terre, trop fort)</span>
     <span><i style="background:var(--hi)"></i>Marée haute (La Pirogue, Mahury)</span>
@@ -169,13 +169,15 @@ const SPOTS=[
 // Lieux selon la marée (spot Montjoly / Rémire)
 const PLACES={high:"Club nautique La Pirogue (Mahury)",low:"Club de voile de l'APCAT",pumpHigh:"ponton du Mahury (La Pirogue)",pumpLow:"ponton de l'APCAT"};
 const MODELS={arome:"AROME 2,5 km (Météo-France, 48 h, puis IFS)",best_match:"Auto (meilleur choix)",ecmwf_ifs:"IFS-HRES 9 km (ECMWF, sur Windguru)",gfs_seamless:"GFS 13 km (sur Windguru)",icon_global:"ICON 13 km (sur Windguru)",gem_global:"GDPS 15 km (canadien, sur Windguru)",meteofrance_arpege_world:"ARPEGE Météo-France (≈4 jours)"};
-const LEVELS={"kite-deb":"Kite débutant","kite-conf":"Kite confirmé","wing-deb":"Wing débutant","wing-conf":"Wing confirmé","pump":"Pumping foil"};
+const LEVELS={"kite-deb":"Kite débutant","kite-int":"Kite intermédiaire","kite-conf":"Kite confirmé","wing-deb":"Wing débutant","wing-int":"Wing intermédiaire","wing-conf":"Wing confirmé","pump":"Pumping foil"};
 const DEF={
   spot:"montjoly",
   prof:{
     "kite-deb":{min:12,max:20,gust:25,dur:2,cap:3},
+    "kite-int":{min:13,max:24,gust:30,dur:2,cap:3},
     "kite-conf":{min:14,max:28,gust:34,dur:2,cap:3},
     "wing-deb":{min:12,max:20,gust:24,dur:2,cap:3},
+    "wing-int":{min:13,max:23,gust:28,dur:2,cap:3},
     "wing-conf":{min:14,max:26,gust:32,dur:2,cap:3},
     "pump":{min:0,max:8,gust:14,dur:1,cap:2}
   },
@@ -346,7 +348,7 @@ function schedule(){
 }
 
 function cellClass(x){
-  const k=["kite-deb","wing-deb"].map(l=>check(x,l)),c=["kite-conf","wing-conf"].map(l=>check(x,l)),p=check(x,"pump");
+  const k=["kite-deb","wing-deb"].map(l=>check(x,l)),c=["kite-int","wing-int","kite-conf","wing-conf"].map(l=>check(x,l)),p=check(x,"pump");
   if(k.some(r=>r.ok))return"c-k";if(c.some(r=>r.ok))return"c-w";if(p.ok)return"c-p";
   if(c.every(r=>r.danger))return"c-x";return"";
 }
