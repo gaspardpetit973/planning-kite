@@ -70,7 +70,11 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 .stu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .stu input.nm,.stu select{min-height:40px;padding:6px 8px}
-.stu .nm{flex:1 1 100%;width:100%;font-weight:600}
+.stu .nm{flex:2 1 200px;width:auto;font-weight:600}
+.stu .tel{flex:1 1 170px;width:auto;min-height:40px;padding:6px 8px}
+.wa{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;background:#25d366;color:#06331a;border:1px solid #1fb457}
+.wa:focus-visible{outline:3px solid var(--kite);outline-offset:1px}
+.notel{font-size:13px;color:var(--mut)}
 .stu select{flex:1 1 140px;width:auto;max-width:220px}
 .stu .del{margin-left:auto}
 .days{display:flex;flex-wrap:wrap;gap:2px}
@@ -139,7 +143,7 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     <div>
       <h2>Messages à envoyer</h2>
       <div id="msgs"><p class="stat">Le planning apparaîtra ici.</p></div>
-      <small class="note">Touche « Copier », colle le message dans la conversation WhatsApp ou SMS de l'élève, puis « Marquer envoyé » pour t'y retrouver.</small>
+      <small class="note">« WhatsApp » ouvre la conversation de l'élève avec le message déjà écrit (sans numéro enregistré, WhatsApp te laisse choisir le contact). Il ne reste qu'à appuyer sur Envoyer. Sinon, touche « Copier », colle le message dans la conversation WhatsApp ou SMS de l'élève, puis « Marquer envoyé » pour t'y retrouver.</small>
     </div>
   </div>
 </section>
@@ -395,6 +399,21 @@ function render(){
   renderMsgs();
 }
 
+// numéro au format international pour WhatsApp (Guyane par défaut)
+function waNum(raw){
+  if(!raw)return"";let n=String(raw).replace(/[^0-9+]/g,"");
+  if(n.startsWith("+"))return n.slice(1);
+  if(n.startsWith("00"))return n.slice(2);
+  if(n.startsWith("0")){
+    const p=n.slice(0,4),rest=n.slice(1);
+    if(["0694","0594"].includes(p))return"594"+rest;
+    if(["0690","0691","0590"].includes(p))return"590"+rest;
+    if(["0696","0697","0596"].includes(p))return"596"+rest;
+    if(["0692","0693","0262"].includes(p))return"262"+rest;
+    return"33"+rest;
+  }
+  return n;
+}
 function renderMsgs(){
   const S=st.set,now=nowLocal(),today=dayOf(now);
   st.sent=Object.fromEntries(Object.entries(st.sent||{}).filter(([k])=>k.slice(0,10)>=today));
@@ -414,8 +433,8 @@ function renderMsgs(){
   });
   props.sort((a,b)=>a.start-b.start);confs.sort((a,b)=>a.send-b.send);
   msgList=[...props,...confs];
-  const msgCard=(m,i,when,hot)=>{const sent=!!st.sent[m.key];return `<div class="msg ${hot&&!sent?"now":""} ${sent?"sent":""}">
-      <div class="when"><span>${when} · ${esc(m.nm)}</span><span class="ctl"><button class="sm" data-copy="${i}">Copier</button><button class="sm" data-sent="${i}">${sent?"Envoyé ✓":"Marquer envoyé"}</button></span></div>
+  const msgCard=(m,i,when,hot)=>{const sent=!!st.sent[m.key],tel=waNum((st.students.find(x=>x.name===m.nm)||{}).tel);return `<div class="msg ${hot&&!sent?"now":""} ${sent?"sent":""}">
+      <div class="when"><span>${when} · ${esc(m.nm)}</span><span class="ctl"><a class="wa" data-wa="${i}" href="https://wa.me/${tel}?text=${encodeURIComponent(m.txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="sm" data-copy="${i}">Copier</button><button class="sm" data-sent="${i}">${sent?"Envoyé ✓":"Marquer envoyé"}</button></span></div>
       <p>${esc(m.txt)}</p></div>`};
   const lessonW=m=>`Cours ${quand(m.p.day)} à ${fmtH(m.p.start)}`;
   $("#msgs").innerHTML=!msgList.length?`<p class="stat">Aucun cours à venir pour l'instant.</p>`:
@@ -426,6 +445,7 @@ function renderMsgs(){
 function renderStudents(){
   $("#students").innerHTML=st.students.map((s,i)=>`<div class="stu">
     <input class="nm" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nom">
+    <input class="tel" type="tel" inputmode="tel" data-i="${i}" data-k="tel" value="${esc(s.tel||"")}" placeholder="Téléphone (0694 12 34 56)" aria-label="Téléphone de ${esc(s.name)}">
     <select data-i="${i}" data-k="lvl" aria-label="Activité">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
     <select data-i="${i}" data-k="n" aria-label="Nombre de cours">${[1,2,3,4,5].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours</option>`).join("")}</select>
     <div class="av"><span></span>${[1,2,3,4,5,6,0].map(d=>`<span class="dn">${DN[d]}</span>`).join("")}${["am","pm"].map(h=>`<span class="hl">${h==="am"?"matin":"aprèm"}</span>${[1,2,3,4,5,6,0].map(d=>`<label title="${DL[d]} ${h==="am"?"matin":"après-midi"}"><input type="checkbox" data-i="${i}" data-av="${d}-${h}" ${s.av[d]?.[h]?"checked":""} aria-label="${esc(s.name)} disponible ${DL[d]} ${h==="am"?"matin":"après-midi"}"></label>`).join("")}`).join("")}</div>
@@ -446,13 +466,14 @@ document.addEventListener("change",e=>{
   if(t.id==="spot"){st.spot=t.value;save();load();return}
   if(t.id==="model"){st.set.model=t.value;save();load();return}
   if(d.av){const [dd,h]=d.av.split("-"),s=st.students[d.i];s.av[dd]={...(s.av[dd]||{}),[h]:t.checked}}
-  else if(d.k){const s=st.students[d.i];s[d.k]=d.k==="name"||d.k==="lvl"?t.value:+t.value}
+  else if(d.k){const s=st.students[d.i];s[d.k]=d.k==="name"||d.k==="lvl"||d.k==="tel"?t.value.trim():+t.value}
   else if(d.p){st.prof[d.p][d.f]=+t.value}
   else if(d.s){st.set[d.s]=+t.value;if(d.s==="days"||d.s==="corr"){st.set.days=Math.min(7,Math.max(1,st.set.days));save();load();return}}
   else return;
   save();run();
 });
 document.addEventListener("click",async e=>{
+  const a=e.target.closest("a[data-wa]");if(a){const k=msgList[+a.dataset.wa].key;st.sent=st.sent||{};st.sent[k]=1;save();setTimeout(renderMsgs,300);return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.del!=null){st.students.splice(+d.del,1);save();renderStudents();run()}
   else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked=st.locked.filter(l=>!(l.day===p.day&&l.start===p.start&&l.lvl===p.lvl));else st.locked.push({day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]});save();run()}
