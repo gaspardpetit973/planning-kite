@@ -9,16 +9,16 @@
 <style>
 /* VOICE everyday tool for a kite school
    IDEA the beach board where the instructor chalks the day's sessions next to the wind
-   PICTURE the week as hour rows coloured by rideable wind, tide curve, lessons placed on top
-   COLOUR white sand, deep Atlantic blue, kite orange accent, green/red for go/no-go
+   PICTURE each day split in morning / afternoon boards: wind, sky, tide, waves per hour, lessons on top
+   COLOUR white sand, deep Atlantic blue, kite orange accent, green/red for go/no-go, violet for pumping foil
    TYPE Barlow Condensed + Barlow
-   LAYOUT header band, week board full width, students + settings below; stacks on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a24);--ink:light-dark(#0b2230,#e8f1f5);--mut:light-dark(#4f6672,#9db3bf);--sea:light-dark(#0a4a6e,#0e3d59);--sea2:light-dark(#e3f1f8,#12303f);--line:light-dark(#d5e3ea,#21404f);--kite:#ff6a1a;--go:light-dark(#1f9d55,#3ccf7a);--go2:light-dark(#c9f0d8,#14472b);--mid:light-dark(#f4d35e,#7a6418);--no:light-dark(#eef2f4,#132733);--bad:light-dark(#d4372c,#ff6b5e);--card:light-dark(#f6fafc,#0f2431)}
+   LAYOUT header band, week board full width (morning and afternoon side by side on wide screens), students + messages below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a24);--ink:light-dark(#0b2230,#e8f1f5);--mut:light-dark(#4f6672,#9db3bf);--sea:light-dark(#0a4a6e,#0e3d59);--line:light-dark(#d5e3ea,#21404f);--kite:#ff6a1a;--go:light-dark(#1f9d55,#3ccf7a);--go2:light-dark(#c9f0d8,#14472b);--mid:light-dark(#f4d35e,#7a6418);--no:light-dark(#eef2f4,#132733);--bad:light-dark(#d4372c,#ff6b5e);--card:light-dark(#f6fafc,#0f2431);--pump:light-dark(#e4dcfb,#30285a);--hi:light-dark(#cfe5f7,#173c58);--lo:light-dark(#f3ead6,#3a3222);--wv:light-dark(#0f6aa8,#7cc4f5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}h4{font-size:18px;color:var(--mut);margin-bottom:4px}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .top{background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 .top p{margin:4px 0 0;color:#cfe6f2}
@@ -33,51 +33,63 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 .stat{font-size:14px;color:var(--mut)}
 .alert{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg));padding:10px 14px;border-radius:6px;margin-bottom:12px}
 .ok{border-left-color:var(--go);background:color-mix(in srgb,var(--go) 10%,var(--bg))}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-bottom:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-bottom:12px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .day{border-top:1px solid var(--line);padding:14px 0}
-.dh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}
-.dh .stat{font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;position:relative}
-.cell{background:var(--no);border-radius:4px;text-align:center;padding:4px 0 3px;font-size:13px;line-height:1.2}
-.cell b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.dh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
+.tides{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.tides span{font-size:14px;padding:2px 8px;border-radius:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tides .pm{background:var(--hi)}.tides .bm{background:var(--lo)}
+.halves{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px}
+@media(max-width:900px){.halves{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;grid-template-columns:50px repeat(var(--n),minmax(0,1fr));gap:2px;margin-top:2px}
+.lb{font-size:12px;color:var(--mut);display:flex;align-items:center;line-height:1.1}
+.hr{font-size:13px;color:var(--mut);text-align:center}
+.cell,.sk,.td,.wv{border-radius:4px;text-align:center;font-size:13px;line-height:1.2;padding:4px 0 3px;font-variant-numeric:tabular-nums}
+.cell{background:var(--no)}.cell b{display:block;font-size:15px}
 .cell .ar{display:inline-block;font-size:12px}
-.sky{margin-top:2px}.sk{border-radius:4px;text-align:center;font-size:12px;line-height:1.25;padding:3px 0;background:color-mix(in srgb,var(--mut) calc(var(--c)*38%),var(--bg));display:flex;flex-direction:column}
-.sk .rn{color:#1f7fc4;font-weight:600;font-variant-numeric:tabular-nums}.sk .hv{color:#fff;background:#1f7fc4;border-radius:3px;margin:0 2px}.sk .storm{color:var(--bad);font-weight:700}
 .cell.aro{box-shadow:inset 0 3px 0 var(--kite)}
-.c-k{background:var(--go2)}.c-w{background:color-mix(in srgb,var(--mid) 55%,var(--bg))}.c-x{background:color-mix(in srgb,var(--bad) 18%,var(--bg))}
-.hrs{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;font-size:13px;color:var(--mut);text-align:center}
-.tide{height:34px;margin-top:2px}.tide svg{width:100%;height:100%;display:block}
-.sess{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px;margin-top:6px}
-.les{border-radius:8px;padding:8px 10px;background:var(--sea);color:#fff;font-size:14px;line-height:1.3;border-left:5px solid var(--kite)}
+.c-k{background:var(--go2)}.c-w{background:color-mix(in srgb,var(--mid) 55%,var(--bg))}.c-x{background:color-mix(in srgb,var(--bad) 18%,var(--bg))}.c-p{background:var(--pump)}
+.sk{background:color-mix(in srgb,var(--mut) calc(var(--c)*38%),var(--bg));display:flex;flex-direction:column;font-size:12px}
+.sk .rn{color:#1f7fc4;font-weight:600}.sk .hv{color:#fff;background:#1f7fc4;border-radius:3px;margin:0 2px}.sk .storm{color:var(--bad);font-weight:700}
+.td.h{background:var(--hi)}.td.l{background:var(--lo)}.td b{display:block;font-size:13px}
+.wv{background:var(--card);border:1px solid var(--line);color:var(--wv)}.wv b{display:block;font-size:13px}
+.sess{display:grid;grid-template-columns:50px repeat(var(--n),minmax(0,1fr));gap:4px 2px;margin-top:6px}
+.les{border-radius:8px;padding:8px 10px;background:var(--sea);color:#fff;font-size:14px;line-height:1.35;border-left:5px solid var(--kite)}
+.les.pump{background:#4b3a8f}
 .les.warn{background:var(--bad);border-left-color:#fff}
 .les.lock{box-shadow:inset 0 0 0 2px var(--kite)}
 .les strong{font-family:"Barlow Condensed";font-size:20px;display:block}
+.les .pl{display:block;font-weight:600;margin:2px 0;color:#ffe2cf}
 .les .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .les button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+.empty{font-size:14px;color:var(--mut);padding:6px 0}
 .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-.stu{display:grid;grid-template-columns:minmax(0,1.4fr) auto auto minmax(0,1.6fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.stu{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .stu input,.stu select{width:100%;min-height:40px;padding:6px 8px}
 .days{display:flex;flex-wrap:wrap;gap:2px}
-.days label{font-size:13px;display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;background:var(--card);cursor:pointer}
+.days label{font-size:13px;display:flex;align-items:center;gap:2px;padding:2px 5px;border-radius:4px;background:var(--bg);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
 .days input{min-height:0;width:auto;margin:0}
-@media(max-width:1100px){.stu{grid-template-columns:minmax(0,1.4fr) auto auto auto auto}.stu .days{grid-column:1/-1;order:9}}
-@media(max-width:600px){.stu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 0}.stu .nm{grid-column:1/-1}.stu .days{grid-column:1/-1}.hide-s{display:none}.cell{font-size:11px}.cell b{font-size:13px}}
+@media(max-width:1100px){.stu{grid-template-columns:minmax(0,1.4fr) auto auto auto}.stu .days{grid-column:1/-1;order:9}}
+@media(max-width:600px){.stu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 0}.stu .nm{grid-column:1/-1}.hide-s{display:none}.cell b{font-size:13px}.grid,.sess{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}.lb{font-size:11px}}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
 .set label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
 .set input{width:100%}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td input{width:100%;min-height:38px;padding:4px 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td input{width:100%;min-width:56px;min-height:38px;padding:4px 6px}
 .scroll{overflow-x:auto}
 .unp li{margin:4px 0}
-.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;max-height:280px;overflow:auto}
+.msg{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;background:var(--bg)}
+.msg.now{border-color:var(--kite);box-shadow:0 0 0 2px color-mix(in srgb,var(--kite) 35%,transparent)}
+.msg .when{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.msg p{margin:6px 0 0;font-size:15px;white-space:pre-wrap}
 small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
 </style>
 </head>
 <body>
 <header class="band top">
   <div>
-    <h1>Planning kite & wing</h1>
+    <h1>Planning kite, wing & pumping</h1>
     <p id="sub">Les cours se placent tout seuls sur les créneaux où le vent et la marée sont bons.</p>
   </div>
   <div class="ctl">
@@ -93,9 +105,10 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
   <div class="legend">
     <span><i style="background:var(--go2)"></i>Bon pour débutants</span>
     <span><i style="background:color-mix(in srgb,var(--mid) 55%,var(--bg))"></i>Confirmés seulement</span>
+    <span><i style="background:var(--pump)"></i>Pas de vent : pumping foil</span>
     <span><i style="background:color-mix(in srgb,var(--bad) 18%,var(--bg))"></i>Dangereux (rafales, vent de terre, trop fort)</span>
-    <span><i style="background:var(--no)"></i>Pas assez de vent / marée basse</span>
-    <span>1re ligne : vent moyen en nœuds, flèche = direction, puis rafales en nœuds · 2e ligne : couverture nuageuse (plus c'est gris, plus c'est couvert) et pluie en mm/h · courbe bleue : hauteur de marée</span>
+    <span><i style="background:var(--hi)"></i>Marée haute (La Pirogue, Mahury)</span>
+    <span><i style="background:var(--lo)"></i>Marée basse (APCAT)</span>
   </div>
   <div id="board"><p class="stat">Chargement des prévisions…</p></div>
 </section>
@@ -112,10 +125,9 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
       <div id="unplaced" style="margin-top:18px"></div>
     </div>
     <div>
-      <h2>Messages aux élèves</h2>
-      <div id="msgs" class="msg">Le planning apparaîtra ici.</div>
-      <div class="ctl" style="margin-top:8px"><button id="copy">Copier les messages</button><span id="copied" class="stat"></span></div>
-      <small class="note">À coller dans WhatsApp ou par SMS.</small>
+      <h2>Messages à envoyer</h2>
+      <div id="msgs"><p class="stat">Le planning apparaîtra ici.</p></div>
+      <small class="note">Chaque message est à envoyer à l'heure indiquée (avant le cours), par WhatsApp ou SMS. Touche « Copier » puis colle-le dans la conversation de l'élève.</small>
     </div>
   </div>
 </section>
@@ -124,9 +136,9 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
   <h2>Réglages de l'école</h2>
   <div class="cols">
     <div>
-      <h3 style="margin-bottom:8px">Plages de vent par niveau (nœuds)</h3>
+      <h3 style="margin-bottom:8px">Conditions par activité</h3>
       <div class="scroll"><table id="prof"></table></div>
-      <small class="note">Valeurs indicatives de départ : ton père les ajuste selon son matériel et ses habitudes.</small>
+      <small class="note">Vent en nœuds. Le pumping foil n'est proposé que quand le vent est sous son « vent max ».</small>
     </div>
     <div class="set" id="settings"></div>
   </div>
@@ -137,53 +149,102 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
 <script>
 {
 const SPOTS=[
-  {id:"montjoly",name:"Sainte-Rita / Montjoly",lat:4.9161,lon:-52.2651,dirMin:0,dirMax:120},
+  {id:"montjoly",name:"Sainte-Rita / Montjoly",lat:4.9161,lon:-52.2651,dirMin:0,dirMax:120,places:true},
   {id:"kourou",name:"Kourou",lat:5.165,lon:-52.64,dirMin:0,dirMax:120},
   {id:"cayenne",name:"Cayenne (anse Chaton)",lat:4.94,lon:-52.33,dirMin:10,dirMax:120},
   {id:"awala",name:"Awala-Yalimapo",lat:5.75,lon:-53.93,dirMin:0,dirMax:110}
 ];
+// Lieux selon la marée (spot Montjoly / Rémire)
+const PLACES={high:"Club nautique La Pirogue (Mahury)",low:"Club de voile de l'APCAT",pumpHigh:"ponton du Mahury (La Pirogue)",pumpLow:"ponton de l'APCAT"};
 const MODELS={arome:"AROME 2,5 km (Météo-France, 48 h, puis IFS)",best_match:"Auto (meilleur choix)",ecmwf_ifs:"IFS-HRES 9 km (ECMWF, sur Windguru)",gfs_seamless:"GFS 13 km (sur Windguru)",icon_global:"ICON 13 km (sur Windguru)",gem_global:"GDPS 15 km (canadien, sur Windguru)",meteofrance_arpege_world:"ARPEGE Météo-France (≈4 jours)"};
-const LEVELS={"kite-deb":"Kite débutant","kite-conf":"Kite confirmé","wing-deb":"Wing débutant","wing-conf":"Wing confirmé"};
+const LEVELS={"kite-deb":"Kite débutant","kite-conf":"Kite confirmé","wing-deb":"Wing débutant","wing-conf":"Wing confirmé","pump":"Pumping foil"};
 const DEF={
   spot:"montjoly",
-  prof:{"kite-deb":{min:12,max:20,gust:25},"kite-conf":{min:14,max:28,gust:34},"wing-deb":{min:12,max:20,gust:24},"wing-conf":{min:14,max:26,gust:32}},
-  set:{start:8,end:18,dur:2,cap:3,tideMin:-0.3,rainMm:2,days:7,gap:0,model:"arome",corr:0,aromeUrl:"arome.json"},
+  prof:{
+    "kite-deb":{min:12,max:20,gust:25,dur:2,cap:3},
+    "kite-conf":{min:14,max:28,gust:34,dur:2,cap:3},
+    "wing-deb":{min:12,max:20,gust:24,dur:2,cap:3},
+    "wing-conf":{min:14,max:26,gust:32,dur:2,cap:3},
+    "pump":{min:0,max:8,gust:14,dur:1,cap:2}
+  },
+  set:{start:8,mid:13,end:18,rainMm:2,days:7,gap:0,model:"arome",corr:0,aromeUrl:"arome.json",tideRef:0,tideShift:0,notice:30},
   students:[
-    {name:"Léa",lvl:"kite-deb",days:[1,2,3,4,5],from:8,to:18,n:2},
-    {name:"Marc",lvl:"kite-deb",days:[3,6,0],from:9,to:17,n:1},
-    {name:"Sophie",lvl:"wing-deb",days:[1,2,3,4,5,6,0],from:8,to:12,n:1},
-    {name:"Thomas",lvl:"kite-conf",days:[5,6,0],from:8,to:18,n:2},
-    {name:"Inès",lvl:"wing-conf",days:[2,4,6],from:13,to:18,n:1}
+    {name:"Léa",lvl:"kite-deb",days:[1,2,3,4,5],am:true,pm:true,n:2},
+    {name:"Marc",lvl:"kite-deb",days:[3,6,0],am:true,pm:true,n:1},
+    {name:"Sophie",lvl:"wing-deb",days:[1,2,3,4,5,6,0],am:true,pm:false,n:1},
+    {name:"Thomas",lvl:"kite-conf",days:[5,6,0],am:true,pm:true,n:2},
+    {name:"Inès",lvl:"wing-conf",days:[2,4,6],am:false,pm:true,n:1},
+    {name:"Hugo",lvl:"pump",days:[1,2,3,4,5,6,0],am:true,pm:true,n:1}
   ],
   locked:[]
 };
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
 let st;
 try{st=JSON.parse(localStorage.getItem("kiteplan"))}catch(e){}
-if(!st||!st.prof)st=JSON.parse(JSON.stringify(DEF));
-st.set={...DEF.set,...st.set};
-if(!MODELS[st.set.model])st.set.model="best_match";
+if(!st||!st.prof)st=clone(DEF);
+// migration des anciennes données (sans perdre les élèves de l'iPad)
+{
+  const old=st.set||{};
+  st.set={...DEF.set,...old};
+  for(const k of Object.keys(DEF.prof))st.prof[k]={...DEF.prof[k],...(st.prof[k]||{}),...(k!=="pump"&&old.dur&&!(st.prof[k]||{}).dur?{dur:old.dur,cap:old.cap||3}:{})};
+  st.students=(st.students||[]).map(s=>s.am===undefined?{...s,am:(s.from??8)<st.set.mid,pm:(s.to??18)>st.set.mid}:s);
+  delete st.set.dur;delete st.set.cap;delete st.set.tideMin;
+  st.locked=st.locked||[];
+  if(!MODELS[st.set.model])st.set.model="best_match";
+}
 const save=()=>{try{localStorage.setItem("kiteplan",JSON.stringify(st))}catch(e){}};
-let wx=null,plan=[],unplaced=[],aro=null;
+let wx=null,plan=[],unplaced=[],aro=null,tideS=[],msgList=[];
 const DN=["dim","lun","mar","mer","jeu","ven","sam"];
 const DL=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 const MO=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
 const spot=()=>SPOTS.find(s=>s.id===st.spot)||SPOTS[0];
 const card=d=>["N","NE","E","SE","S","SO","O","NO"][Math.round(d/45)%8];
 const inSector=d=>{const s=spot();return s.dirMin<=s.dirMax?d>=s.dirMin&&d<=s.dirMax:d>=s.dirMin||d<=s.dirMax};
+const dur=l=>st.prof[l].dur,cap=l=>st.prof[l].cap;
+const isPump=l=>l==="pump";
+// heures locales de Guyane manipulées comme de l'UTC pour éviter tout décalage de fuseau
+const msOf=t=>Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10),+t.slice(11,13),+t.slice(14,16)||0);
+const hm=ms=>{const d=new Date(ms);return `${d.getUTCHours()}h${String(d.getUTCMinutes()).padStart(2,"0")}`};
+const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
+const fmtH=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H}h${String(M).padStart(2,"0")}`:`${H}h`};
+const num=(v,d=1)=>v.toFixed(d).replace(".",",");
+const sg=v=>(v>=0?"+":"−")+num(Math.abs(v));
+
+// ---- marée : interpolation, décalage réglable, pleines et basses mers précises
+function tideAt(ms){
+  const t=ms-st.set.tideShift*60000;
+  if(!tideS.length)return null;
+  let i=tideS.findIndex(p=>p.ms>t);if(i<=0)return null;
+  const a=tideS[i-1],b=tideS[i],f=(t-a.ms)/(b.ms-a.ms);return a.v+(b.v-a.v)*f;
+}
+const tideTrend=ms=>{const a=tideAt(ms-1800000),b=tideAt(ms+1800000);return a==null||b==null?"":b>a?"montante":"descendante"};
+function extrema(){
+  const out=[];
+  for(let i=1;i<tideS.length-1;i++){
+    const a=tideS[i-1].v,b=tideS[i].v,c=tideS[i+1].v;
+    const isMax=b>=a&&b>c,isMin=b<=a&&b<c;if(!isMax&&!isMin)continue;
+    const den=a-2*b+c,off=den?0.5*(a-c)/den:0;
+    out.push({ms:tideS[i].ms+off*3600000+st.set.tideShift*60000,v:b-0.25*(a-c)*off,hi:isMax});
+  }
+  return out;
+}
 
 async function load(){
   const s=spot();$("#refresh").disabled=true;$("#refresh").textContent="Chargement…";
   try{
     const q=`latitude=${s.lat}&longitude=${s.lon}&timezone=America%2FCayenne&forecast_days=${st.set.days}`;
-    const [a,b]=await Promise.all([
+    const [a,b,w]=await Promise.all([
       fetch(`https://api.open-meteo.com/v1/forecast?${q}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation,weather_code,cloud_cover,cloud_cover_low&wind_speed_unit=kn&models=${encodeURIComponent(st.set.model==="arome"?"ecmwf_ifs":st.set.model)}`).then(r=>{if(!r.ok)throw 0;return r.json()}),
-      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=sea_level_height_msl,wave_height`).then(r=>{if(!r.ok)throw 0;return r.json()})
+      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&past_days=1&hourly=sea_level_height_msl`).then(r=>{if(!r.ok)throw 0;return r.json()}),
+      fetch(`https://marine-api.open-meteo.com/v1/marine?${q}&hourly=wave_height,wave_period,wave_direction,swell_wave_height&models=meteofrance_wave`).then(r=>r.ok?r.json():null).catch(()=>null)
     ]);
-    const H=a.hourly,M=b.hourly,mi=new Map(M.time.map((t,i)=>[t,i]));
-    wx=H.time.map((t,i)=>{const j=mi.get(t);return{t,day:t.slice(0,10),h:+t.slice(11,13),w:H.wind_speed_10m[i]==null?null:Math.max(0,H.wind_speed_10m[i]+st.set.corr),g:H.wind_gusts_10m[i]==null?null:Math.max(0,H.wind_gusts_10m[i]+st.set.corr),d:H.wind_direction_10m[i],r:H.precipitation[i]??0,code:H.weather_code[i]??0,cc:H.cloud_cover[i],ccl:H.cloud_cover_low[i],tide:j==null?null:M.sea_level_height_msl[j],wave:j==null?null:M.wave_height[j]}});
-    wx.forEach(x=>x.src="");aro=null;
+    const H=a.hourly;
+    tideS=b.hourly.time.map((t,i)=>({ms:msOf(t),v:b.hourly.sea_level_height_msl[i]})).filter(p=>p.v!=null);
+    const W=w&&w.hourly,wi=W?new Map(W.time.map((t,i)=>[t,i])):new Map();
+    wx=H.time.map((t,i)=>{const j=wi.get(t);return{t,ms:msOf(t),day:t.slice(0,10),h:+t.slice(11,13),w:H.wind_speed_10m[i]==null?null:Math.max(0,H.wind_speed_10m[i]+st.set.corr),g:H.wind_gusts_10m[i]==null?null:Math.max(0,H.wind_gusts_10m[i]+st.set.corr),d:H.wind_direction_10m[i],r:H.precipitation[i]??0,code:H.weather_code[i]??0,cc:H.cloud_cover[i],ccl:H.cloud_cover_low[i],wh:j==null?null:W.wave_height[j],wp:j==null?null:W.wave_period[j],wd:j==null?null:W.wave_direction[j],sw:j==null?null:W.swell_wave_height[j],src:""}});
+    aro=null;
     if(st.set.model==="arome"){
       try{
         const A=await fetch(st.set.aromeUrl,{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()});
@@ -202,55 +263,64 @@ async function load(){
   run();
 }
 
-// condition check for one hour and one level: returns {ok,why}
+// ---- conditions pour une heure et une activité
 function check(x,lvl){
   const p=st.prof[lvl],S=st.set;
   if(x.h<S.start||x.h>=S.end)return{ok:false,why:"hors horaires"};
   if(x.w==null)return{ok:false,why:"pas de données"};
-  if(!inSector(x.d))return{ok:false,why:`vent de terre (${card(x.d)})`,danger:true};
-  if(x.g>p.gust)return{ok:false,why:`rafales ${Math.round(x.g)} nds`,danger:true};
-  if(x.w>p.max)return{ok:false,why:`trop de vent (${Math.round(x.w)} nds)`,danger:true};
-  if(x.w<p.min)return{ok:false,why:`pas assez de vent (${Math.round(x.w)} nds)`};
-  if(x.tide!=null&&x.tide<S.tideMin)return{ok:false,why:"marée trop basse"};
   if(x.code>=95)return{ok:false,why:"orage prévu",danger:true};
-  if(x.r>S.rainMm)return{ok:false,why:`grain (${x.r} mm/h)`};
+  if(x.g>p.gust)return{ok:false,why:`rafales ${Math.round(x.g)} nds`,danger:true};
+  if(x.w>p.max)return{ok:false,why:isPump(lvl)?`trop de vent pour le pumping (${Math.round(x.w)} nds)`:`trop de vent (${Math.round(x.w)} nds)`,danger:!isPump(lvl)};
+  if(!isPump(lvl)&&!inSector(x.d))return{ok:false,why:`vent de terre (${card(x.d)})`,danger:true};
+  if(x.w<p.min)return{ok:false,why:`pas assez de vent (${Math.round(x.w)} nds)`};
+  if(x.r>S.rainMm)return{ok:false,why:`grain (${num(x.r)} mm/h)`};
+  if(isPump(lvl))return{ok:true,score:1-x.w/Math.max(1,p.max)*0.5};
   const mid=(p.min+p.max)/2,half=(p.max-p.min)/2;
   return{ok:true,score:1-Math.abs(x.w-mid)/half*0.6-Math.max(0,x.g-x.w)/p.gust*0.4};
 }
+function place(lvl,high){
+  if(!spot().places)return spot().name;
+  return isPump(lvl)?(high?PLACES.pumpHigh:PLACES.pumpLow):(high?PLACES.high:PLACES.low);
+}
 function slot(day,start,lvl){
   const hrs=[];
-  for(let h=start;h<start+st.set.dur;h++){const x=wx.find(y=>y.day===day&&y.h===h);if(!x)return{ok:false,why:"pas de données"};const c=check(x,lvl);if(!c.ok)return{ok:false,why:c.why};hrs.push({x,c})}
-  return{ok:true,score:hrs.reduce((a,b)=>a+b.c.score,0)/hrs.length,w:Math.round(hrs.reduce((a,b)=>a+b.x.w,0)/hrs.length),g:Math.round(Math.max(...hrs.map(b=>b.x.g))),d:hrs[0].x.d,tide:hrs.map(b=>b.x.tide),rain:+hrs.reduce((a,b)=>a+(b.x.r||0),0).toFixed(1),cc:Math.round(hrs.reduce((a,b)=>a+(b.x.cc??0),0)/hrs.length)};
+  for(let h=start;h<start+dur(lvl);h++){const x=wx.find(y=>y.day===day&&y.h===h);if(!x)return{ok:false,why:"pas de données"};const c=check(x,lvl);if(!c.ok)return{ok:false,why:c.why};hrs.push({x,c})}
+  const midMs=msOf(day+"T00:00")+(start+dur(lvl)/2)*3600000,tide=tideAt(midMs),high=tide==null?true:tide>=st.set.tideRef;
+  const avg=f=>hrs.reduce((a,b)=>a+(b.x[f]??0),0)/hrs.length;
+  return{ok:true,score:hrs.reduce((a,b)=>a+b.c.score,0)/hrs.length,w:Math.round(avg("w")),g:Math.round(Math.max(...hrs.map(b=>b.x.g))),d:hrs[0].x.d,
+    rain:+hrs.reduce((a,b)=>a+(b.x.r||0),0).toFixed(1),cc:Math.round(avg("cc")),wh:hrs[0].x.wh,wp:hrs[0].x.wp,
+    tide,high,trend:tideTrend(midMs),place:place(lvl,high)};
 }
 const dow=day=>new Date(day+"T12:00:00").getDay();
 const fmtDay=day=>{const d=new Date(day+"T12:00:00");return `${DL[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}`};
-const overlap=(a,b)=>a.day===b.day&&a.start<b.start+st.set.dur+st.set.gap&&b.start<a.start+st.set.dur+st.set.gap;
+const halves=()=>[{k:"am",name:"Matin",a:st.set.start,b:st.set.mid},{k:"pm",name:"Après-midi",a:st.set.mid,b:st.set.end}];
+const overlap=(a,b)=>a.day===b.day&&a.start<b.start+dur(b.lvl)+st.set.gap&&b.start<a.start+dur(a.lvl)+st.set.gap;
+const nowLocal=()=>Date.now()-3*3600000; // heure de Guyane (UTC-3) au format « UTC »
 
 function schedule(){
   plan=[];unplaced=[];if(!wx)return;
   const days=[...new Set(wx.map(x=>x.day))];
-  const now=new Date(),todayH=now.getHours();
-  const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
-  // locked lessons stay, re-checked
-  st.locked=st.locked.filter(l=>l.day>=todayStr);
+  const now=nowLocal(),todayStr=dayOf(now),todayH=new Date(now).getUTCHours();
+  st.locked=st.locked.filter(l=>l.day>=todayStr&&st.prof[l.lvl]);
   for(const l of st.locked){const c=slot(l.day,l.start,l.lvl);plan.push({...l,check:c,lock:true})}
   const need=[];
   st.students.forEach((s,i)=>{const done=st.locked.filter(l=>l.names.includes(s.name)).length;for(let k=done;k<s.n;k++)need.push(i)});
-  // candidate list per student
-  const cands=i=>{const s=st.students[i],out=[];for(const day of days){if(!s.days.includes(dow(day)))continue;for(let h=Math.max(st.set.start,s.from);h+st.set.dur<=Math.min(st.set.end,s.to);h++){if(day===todayStr&&h<=todayH)continue;const c=slot(day,h,s.lvl);if(c.ok)out.push({day,start:h,c})}}return out};
+  const cands=i=>{const s=st.students[i],out=[];
+    for(const day of days){if(!s.days.includes(dow(day)))continue;
+      for(const hv of halves()){if(!s[hv.k])continue;
+        for(let h=hv.a;h+dur(s.lvl)<=hv.b;h++){if(day===todayStr&&h<=todayH)continue;const c=slot(day,h,s.lvl);if(c.ok)out.push({day,start:h,lvl:s.lvl,c})}}}
+    return out};
   const opts=need.map(i=>({i,c:cands(i)})).sort((a,b)=>a.c.length-b.c.length);
   for(const {i,c} of opts){
-    const s=st.students[i];
-    let best=null,bs=-1e9;
+    const s=st.students[i];let best=null,bs=-1e9;
     for(const o of c){
       if(plan.some(p=>p.day===o.day&&p.names.includes(s.name)))continue;
-      const same=plan.find(p=>p.day===o.day&&p.start===o.start&&p.lvl===s.lvl&&p.names.length<st.set.cap);
-      const clash=plan.some(p=>!(p===same)&&overlap(p,o));
-      if(clash)continue;
+      const same=plan.find(p=>p.day===o.day&&p.start===o.start&&p.lvl===s.lvl&&p.names.length<cap(s.lvl));
+      if(plan.some(p=>p!==same&&overlap(p,o)))continue;
       const sc=o.c.score+(same?0.5:0)-days.indexOf(o.day)*0.03;
       if(sc>bs){bs=sc;best={o,same}}
     }
-    if(!best){if(unplaced.some(u=>u.s===s))continue;unplaced.push({s,why:c.length?"tous les bons créneaux sont déjà pris":"aucun créneau avec de bonnes conditions dans ses disponibilités"});continue}
+    if(!best){if(!unplaced.some(u=>u.s===s))unplaced.push({s,why:c.length?"tous les bons créneaux sont déjà pris":isPump(s.lvl)?"pas de créneau sans vent dans ses disponibilités":"aucun créneau avec de bonnes conditions dans ses disponibilités"});continue}
     if(best.same)best.same.names.push(s.name);
     else plan.push({day:best.o.day,start:best.o.start,lvl:s.lvl,names:[s.name],check:best.o.c});
   }
@@ -258,67 +328,84 @@ function schedule(){
 }
 
 function cellClass(x){
-  const a=check(x,"kite-deb"),b=check(x,"wing-deb"),c=check(x,"kite-conf"),d=check(x,"wing-conf");
-  if(a.ok||b.ok)return"c-k";if(c.ok||d.ok)return"c-w";
-  if(x.h>=st.set.start&&x.h<st.set.end&&(a.danger&&c.danger))return"c-x";return"";
+  const k=["kite-deb","wing-deb"].map(l=>check(x,l)),c=["kite-conf","wing-conf"].map(l=>check(x,l)),p=check(x,"pump");
+  if(k.some(r=>r.ok))return"c-k";if(c.some(r=>r.ok))return"c-w";if(p.ok)return"c-p";
+  if(c.every(r=>r.danger))return"c-x";return"";
 }
-function tideSvg(rows){
-  const v=rows.map(r=>r.tide).filter(t=>t!=null);if(!v.length)return"";
-  const lo=-1.3,hi=1.3,n=rows.length,y=t=>34-((t-lo)/(hi-lo))*30-2;
-  const pts=rows.map((r,i)=>r.tide==null?null:`${((i+.5)/n*100).toFixed(2)},${y(r.tide).toFixed(1)}`).filter(Boolean).join(" ");
-  const ty=y(st.set.tideMin).toFixed(1);
-  return `<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-label="marée"><line x1="0" x2="100" y1="${ty}" y2="${ty}" stroke="var(--bad)" stroke-width=".6" stroke-dasharray="1.5 1.5" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="#2b8fd0" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
+const skyWord=c=>c<25?"ciel dégagé":c<60?"nuageux":c<85?"très nuageux":"couvert";
+
+function halfBoard(day,hv){
+  const n=hv.b-hv.a,rows=[];for(let h=hv.a;h<hv.b;h++)rows.push(wx.find(x=>x.day===day&&x.h===h)||{h});
+  const S=st.set,ps=plan.filter(p=>p.day===day&&p.start>=hv.a&&p.start<hv.b);
+  const tideCell=r=>{const v=tideAt(msOf(day+"T00:00")+(r.h+.5)*3600000);if(v==null)return`<div class="td">–</div>`;const tr=tideTrend(msOf(day+"T00:00")+(r.h+.5)*3600000);return `<div class="td ${v>=S.tideRef?"h":"l"}" title="marée ${tr} ${sg(v)} m à ${r.h}h30"><b>${sg(v)}</b>${tr==="montante"?"↗":"↘"}</div>`};
+  return `<div><h4>${hv.name}</h4>
+    <div class="grid" style="--n:${n}"><span></span>${rows.map(r=>`<span class="hr">${r.h}h</span>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Vent<br>nds</span>${rows.map(r=>r.w==null?`<div class="cell">–</div>`:`<div class="cell ${cellClass(r)} ${r.src==="AROME"?"aro":""}" title="${r.src?r.src+" · ":""}${Math.round(r.w)} nds, rafales ${Math.round(r.g)}, ${card(r.d)}"><b>${Math.round(r.w)}</b><span class="ar" style="transform:rotate(${r.d+180}deg)">↑</span><span class="hide-s"> ${Math.round(r.g)}</span></div>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Ciel<br>pluie</span>${rows.map(r=>r.w==null?`<div class="sk">–</div>`:`<div class="sk" title="nuages ${r.cc??"?"} % (bas ${r.ccl??"?"} %), pluie ${r.r} mm/h${r.code>=95?", orage":""}${r.cape!=null?", CAPE "+r.cape+" J/kg":""}" style="--c:${(r.cc??0)/100}">${r.code>=95?`<span class="storm">orage</span>`:""}<span>${r.cc??"–"}%</span><span class="rn ${r.r>=S.rainMm?"hv":""}">${r.r>=0.1?num(r.r):"·"}</span></div>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Marée<br>m</span>${rows.map(tideCell).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Vagues<br>m · s</span>${rows.map(r=>r.wh==null?`<div class="wv">–</div>`:`<div class="wv" title="vagues ${num(r.wh)} m, période ${Math.round(r.wp)} s, de ${card(r.wd)} · houle ${r.sw==null?"?":num(r.sw)} m (MFWAM Météo-France)"><b>${num(r.wh)}</b>${Math.round(r.wp)}s</div>`).join("")}</div>
+    ${ps.length?`<div class="sess" style="--n:${n}">${ps.map(p=>{const k=plan.indexOf(p),sp=Math.min(n,Math.max(dur(p.lvl),3)),col=Math.min(p.start-hv.a,n-sp)+2,c=p.check;
+      return `<div class="les ${isPump(p.lvl)?"pump":""} ${c.ok?"":"warn"} ${p.lock?"lock":""}" style="grid-column:${col}/span ${sp}">
+        <strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong>
+        ${esc(p.names.join(", "))}
+        ${c.ok?`<span class="pl">Lieu : ${esc(c.place)}</span>Marée ${c.high?"haute":"basse"} ${c.trend} (${sg(c.tide??0)} m)<br>${c.w} nds (rafales ${c.g}) · ${card(c.d)}${c.wh!=null?` · vagues ${num(c.wh)} m`:""}<br>nuages ${c.cc} % · pluie ${num(c.rain)} mm`:"⚠ "+esc(c.why)}
+        <div class="acts"><button class="sm" data-lock="${k}">${p.lock?"Déverrouiller":"Confirmer"}</button></div></div>`}).join("")}</div>`:`<p class="empty">Aucun cours ${hv.k==="am"?"le matin":"l'après-midi"}.</p>`}
+  </div>`;
 }
 
-const skyWord=c=>c<25?"ciel dégagé":c<60?"nuageux":c<85?"très nuageux":"couvert";
 function render(){
-  const S=st.set,n=S.end-S.start+1,h0=S.start-0;
-  $("#sub").textContent=`${spot().name} · modèle ${(MODELS[S.model]||S.model).split(" (")[0]}${S.corr?` ${S.corr>0?"+":""}${S.corr} nds`:""} · ${st.updated?"prévisions du "+new Date(st.updated).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"pas encore de données"} · cours de ${S.dur} h, ${S.cap} élèves max par cours`;
+  const S=st.set;
+  $("#sub").textContent=`${spot().name} · modèle ${(MODELS[S.model]||S.model).split(" (")[0]}${S.corr?` ${S.corr>0?"+":""}${S.corr} nds`:""} · vagues MFWAM · ${st.updated?"prévisions du "+new Date(st.updated).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"pas encore de données"}`;
   if(!wx){return}
   const warn=plan.filter(p=>!p.check.ok);
-  const aroMsg=!aro?"":aro.ok?(aro.n?`<div class="alert ok">AROME (run du ${esc(new Date(aro.run).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}, heure de Guyane) utilisé jusqu'au ${esc(fmtDay(aro.last.slice(0,10)))} ${+aro.last.slice(11,13)}h, puis IFS-HRES. Les heures AROME ont un trait orange en haut.</div>`:`<div class="alert">Le fichier AROME est trop ancien : il ne couvre plus les heures à venir. Relance le script arome_guyane.py. En attendant, IFS-HRES est utilisé.</div>`):`<div class="alert">Données AROME introuvables (${esc(st.set.aromeUrl)}). Lance le script arome_guyane.py et ouvre l'appli par le même serveur. En attendant, IFS-HRES est utilisé.</div>`;
-  $("#alerts").innerHTML=aroMsg+(warn.length?`<div class="alert"><b>${warn.length} cours confirmé${warn.length>1?"s":""} n'${warn.length>1?"ont":"a"} plus les bonnes conditions</b> : ${warn.map(p=>esc(`${fmtDay(p.day)} ${p.start}h (${p.check.why})`)).join(", ")}. Déverrouille-le pour le replacer automatiquement.</div>`:(plan.length?`<div class="alert ok">Tous les cours prévus ont les bonnes conditions d'après les dernières prévisions.</div>`:""));
-  const days=[...new Set(wx.map(x=>x.day))];
+  const aroMsg=!aro?"":aro.ok?(aro.n?`<div class="alert ok">AROME (run du ${esc(new Date(aro.run).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}, heure de l'appareil) utilisé jusqu'au ${esc(fmtDay(aro.last.slice(0,10)))} ${+aro.last.slice(11,13)}h, puis IFS-HRES. Les heures AROME ont un trait orange en haut.</div>`:`<div class="alert">La dernière prévision AROME publiée ne couvre plus les heures à venir : IFS-HRES est utilisé en attendant la suivante.</div>`):`<div class="alert">Prévision AROME pas encore disponible : IFS-HRES est utilisé en attendant.</div>`;
+  $("#alerts").innerHTML=aroMsg+(warn.length?`<div class="alert"><b>${warn.length} cours confirmé${warn.length>1?"s":""} n'${warn.length>1?"ont":"a"} plus les bonnes conditions</b> : ${warn.map(p=>esc(`${fmtDay(p.day)} ${fmtH(p.start)} (${p.check.why})`)).join(", ")}. Déverrouille-le pour le replacer automatiquement.</div>`:(plan.length?`<div class="alert ok">Tous les cours prévus ont les bonnes conditions d'après les dernières prévisions.</div>`:""));
+  const days=[...new Set(wx.map(x=>x.day))],ext=extrema();
   $("#board").innerHTML=days.map(day=>{
-    const rows=[];for(let h=h0;h<=S.end;h++)rows.push(wx.find(x=>x.day===day&&x.h===h)||{h});
-    const ps=plan.filter(p=>p.day===day);
-    const tides=rows.filter(r=>r.tide!=null);let hiT="";
-    if(tides.length){const mx=tides.reduce((a,b)=>b.tide>a.tide?b:a);hiT=`pleine mer vers ${mx.h}h`}
-    const waves=rows.filter(r=>r.wave!=null).map(r=>r.wave);
-    const wr=rows.filter(r=>r.w!=null&&r.h>=S.start&&r.h<S.end),rainT=wr.reduce((a,r)=>a+(r.r||0),0),ccM=wr.length?Math.round(wr.reduce((a,r)=>a+(r.cc??0),0)/wr.length):null,storm=wr.some(r=>r.code>=95);
-    const sky=ccM==null?"":` · ${skyWord(ccM)} (${ccM} %) · pluie ${rainT<0.1?"aucune":rainT.toFixed(1)+" mm"} en journée${storm?" · orage possible":""}`;
-    return `<div class="day" style="--n:${n}">
-      <div class="dh"><h3>${esc(fmtDay(day))}</h3><span class="stat">${rows.every(r=>r.w==null)?"pas de prévision de vent ce jour avec ce modèle":ps.length?ps.length+" cours":"aucun cours"}${hiT?" · "+hiT:""}${sky}${waves.length?" · houle "+Math.max(...waves).toFixed(1)+" m":""}</span></div>
-      <div class="hrs">${rows.map(r=>`<span>${r.h}h</span>`).join("")}</div>
-      <div class="grid">${rows.map(r=>r.w==null?`<div class="cell">–</div>`:`<div class="cell ${cellClass(r)} ${r.src==="AROME"?"aro":""}" title="${r.src?r.src+" · ":""}${Math.round(r.w)} nds, rafales ${Math.round(r.g)}, ${card(r.d)}, marée ${r.tide==null?"?":r.tide.toFixed(1)+" m"}"><b>${Math.round(r.w)}</b><span class="ar" style="transform:rotate(${r.d+180}deg)">↑</span><span class="hide-s"> ${Math.round(r.g)}</span></div>`).join("")}</div>
-      <div class="grid sky">${rows.map(r=>r.w==null?`<div class="sk">–</div>`:`<div class="sk" title="nuages ${r.cc??"?"} % (bas ${r.ccl??"?"} %), pluie ${r.r} mm/h${r.code>=95?", orage":""}${r.cape!=null?", CAPE "+r.cape+" J/kg":""}" style="--c:${(r.cc??0)/100}">${r.code>=95?`<span class="storm">orage</span>`:""}<span class="cc">${r.cc??"–"}%</span><span class="rn ${r.r>=S.rainMm?"hv":""}">${r.r>=0.1?r.r.toFixed(1):"·"}</span></div>`).join("")}</div>
-      <div class="tide">${tideSvg(rows)}</div>
-      ${ps.length?`<div class="sess">${ps.map(p=>{const k=plan.indexOf(p);return `<div class="les ${p.check.ok?"":"warn"} ${p.lock?"lock":""}" style="grid-column:${Math.min(p.start-h0+1,n-Math.min(n,Math.max(S.dur,4))+1)}/span ${Math.min(n,Math.max(S.dur,4))}">
-        <strong>${p.start}h–${p.start+S.dur}h · ${esc(LEVELS[p.lvl])}</strong>
-        ${esc(p.names.join(", "))}<br>${p.check.ok?`${p.check.w} nds (rafales ${p.check.g}) · ${card(p.check.d)}<br>nuages ${p.check.cc} % · pluie ${p.check.rain} mm`:"⚠ "+esc(p.check.why)}
-        <div class="acts"><button class="sm" data-lock="${k}">${p.lock?"Déverrouiller":"Confirmer"}</button></div></div>`}).join("")}</div>`:""}
+    const rows=wx.filter(x=>x.day===day&&x.h>=S.start&&x.h<S.end&&x.w!=null),ps=plan.filter(p=>p.day===day);
+    const rainT=rows.reduce((a,r)=>a+(r.r||0),0),ccM=rows.length?Math.round(rows.reduce((a,r)=>a+(r.cc??0),0)/rows.length):null,storm=rows.some(r=>r.code>=95);
+    const wv=rows.filter(r=>r.wh!=null).map(r=>r.wh);
+    const te=ext.filter(e=>dayOf(e.ms)===day);
+    return `<div class="day">
+      <div class="dh"><h3>${esc(fmtDay(day))}</h3><span class="stat">${!rows.length?"pas de prévision de vent ce jour avec ce modèle":ps.length?ps.length+" cours":"aucun cours"}${ccM==null?"":` · ${skyWord(ccM)} (${ccM} %) · pluie ${rainT<0.1?"aucune":num(rainT)+" mm"} en journée${storm?" · orage possible":""}`}${wv.length?` · vagues ${num(Math.min(...wv))} à ${num(Math.max(...wv))} m`:""}</span></div>
+      <div class="tides">${te.map(e=>`<span class="${e.hi?"pm":"bm"}">${e.hi?"Pleine mer":"Basse mer"} ${hm(e.ms)} (${sg(e.v)} m)</span>`).join("")}</div>
+      <div class="halves">${halves().map(hv=>halfBoard(day,hv)).join("")}</div>
     </div>`}).join("");
   $("#unplaced").innerHTML=unplaced.length?`<h3>Pas de créneau trouvé</h3><ul class="unp">${unplaced.map(u=>`<li><b>${esc(u.s.name)}</b> (${esc(LEVELS[u.s.lvl])}) : ${esc(u.why)}</li>`).join("")}</ul>`:(plan.length?`<p class="stat">Tous les élèves ont un créneau.</p>`:"");
-  const byName={};plan.forEach(p=>p.names.forEach(nm=>(byName[nm]=byName[nm]||[]).push(p)));
-  const txt=Object.entries(byName).map(([nm,ps])=>`Salut ${nm} ! Ton prochain cours : ${ps.map(p=>`${fmtDay(p.day)} de ${p.start}h à ${p.start+S.dur}h (${LEVELS[p.lvl]}, vent prévu ${p.check.w||"?"} nœuds)`).join(" ; ")} à ${spot().name}. Je te confirme la veille selon la météo.`).join("\n\n");
-  $("#msgs").textContent=txt||"Aucun cours placé pour l'instant.";
+  renderMsgs();
+}
+
+function renderMsgs(){
+  const S=st.set,now=nowLocal();
+  msgList=plan.map(p=>{
+    const start=msOf(p.day+"T00:00")+p.start*3600000,send=start-S.notice*60000,c=p.check,act=LEVELS[p.lvl].toLowerCase();
+    const who=p.names.join(" et "),end=fmtH(p.start+dur(p.lvl));
+    const txt=c.ok
+      ?`Salut ${who} ! C'est confirmé pour ton cours de ${act} à ${fmtH(p.start)} (jusqu'à ${end}). Rendez-vous ${spot().places?"au "+c.place.charAt(0).toLowerCase()+c.place.slice(1):"à "+c.place}, marée ${c.high?"haute":"basse"}. ${isPump(p.lvl)?"Pas de vent, parfait pour le pumping !":`Vent prévu ${c.w} nœuds.`}${c.wh!=null?` Vagues ${num(c.wh)} m.`:""} À tout de suite !`
+      :`Salut ${who}, désolé : le cours de ${act} de ${fmtH(p.start)} est annulé (${c.why}). Je te propose un autre créneau très vite.`;
+    return{p,send,start,txt};
+  }).filter(m=>m.start>now).sort((a,b)=>a.send-b.send);
+  $("#msgs").innerHTML=msgList.length?msgList.map((m,i)=>{const soon=m.send-now<3600000;return `<div class="msg ${soon?"now":""}">
+      <div class="when"><span>${m.send<=now?"À envoyer maintenant":`À envoyer ${dayOf(m.send)===dayOf(now)?"aujourd'hui":esc(fmtDay(dayOf(m.send)).toLowerCase())} à ${hm(m.send)}`} · ${esc(m.p.names.join(", "))}</span><button class="sm" data-copy="${i}">Copier</button></div>
+      <p>${esc(m.txt)}</p></div>`}).join(""):`<p class="stat">Aucun cours à venir pour l'instant.</p>`;
 }
 
 function renderStudents(){
   $("#students").innerHTML=st.students.map((s,i)=>`<div class="stu">
     <input class="nm" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nom">
-    <select data-i="${i}" data-k="lvl" aria-label="Niveau">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
+    <select data-i="${i}" data-k="lvl" aria-label="Activité">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
     <select data-i="${i}" data-k="n" aria-label="Nombre de cours">${[1,2,3,4,5].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours</option>`).join("")}</select>
     <div class="days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-i="${i}" data-day="${d}" ${s.days.includes(d)?"checked":""}>${DN[d]}</label>`).join("")}</div>
-    <span class="ctl" style="gap:4px;flex-wrap:nowrap"><input type="number" min="6" max="19" data-i="${i}" data-k="from" value="${s.from}" style="width:62px" aria-label="Dispo à partir de">–<input type="number" min="7" max="20" data-i="${i}" data-k="to" value="${s.to}" style="width:62px" aria-label="Dispo jusqu'à">h</span>
+    <div class="days"><label><input type="checkbox" data-i="${i}" data-half="am" ${s.am?"checked":""}>matin</label><label><input type="checkbox" data-i="${i}" data-half="pm" ${s.pm?"checked":""}>aprèm</label></div>
     <button class="sm" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">✕</button></div>`).join("");
 }
 function renderSettings(){
   $("#model").innerHTML=Object.entries(MODELS).map(([k,v])=>`<option value="${k}" ${k===st.set.model?"selected":""}>${v}</option>`).join("");
   $("#spot").innerHTML=SPOTS.map(s=>`<option value="${s.id}" ${s.id===st.spot?"selected":""}>${s.name}</option>`).join("");
-  $("#prof").innerHTML=`<tr><th>Niveau</th><th>Vent min</th><th>Vent max</th><th>Rafales max</th></tr>`+Object.entries(LEVELS).map(([k,v])=>`<tr><td>${v}</td>${["min","max","gust"].map(f=>`<td><input type="number" data-p="${k}" data-f="${f}" value="${st.prof[k][f]}" aria-label="${v} ${f}"></td>`).join("")}</tr>`).join("");
-  const F=[["start","Début de journée (h)"],["end","Fin de journée (h)"],["dur","Durée d'un cours (h)"],["cap","Élèves max par cours"],["tideMin","Marée min. (m, sous = vasière)"],["rainMm","Pluie max (mm/h, au-dessus = grain)"],["gap","Pause entre cours (h)"],["days","Jours de prévision (1–7)"],["corr","Correctif vent (nds, ex. +2 si le modèle sous-estime)"]];
-  $("#settings").innerHTML=F.map(([k,l])=>`<label>${l}<input type="number" step="${k==="tideMin"?0.1:k==="corr"?0.5:1}" data-s="${k}" value="${st.set[k]}"></label>`).join("");
+  const C=[["min","Vent min"],["max","Vent max"],["gust","Rafales max"],["dur","Durée (h)"],["cap","Élèves max"]];
+  $("#prof").innerHTML=`<tr><th>Activité</th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr>`+Object.entries(LEVELS).map(([k,v])=>`<tr><td>${v}</td>${C.map(([f,l])=>`<td><input type="number" data-p="${k}" data-f="${f}" value="${st.prof[k][f]}" aria-label="${v} ${l}"></td>`).join("")}</tr>`).join("");
+  const F=[["start","Début de journée (h)"],["mid","Début de l'après-midi (h)"],["end","Fin de journée (h)"],["notice","Message envoyé avant le cours (min)"],["tideRef","Seuil marée haute / basse (m)"],["tideShift","Décalage horaire marée (min, + = plus tard)"],["rainMm","Pluie max (mm/h, au-dessus = grain)"],["gap","Pause entre cours (h)"],["days","Jours de prévision (1–7)"],["corr","Correctif vent (nds, ex. +2 si le modèle sous-estime)"]];
+  $("#settings").innerHTML=F.map(([k,l])=>`<label>${l}<input type="number" step="${k==="tideRef"?0.1:k==="corr"?0.5:k==="tideShift"||k==="notice"?5:1}" data-s="${k}" value="${st.set[k]}"></label>`).join("");
 }
 function run(){schedule();render()}
 
@@ -327,22 +414,23 @@ document.addEventListener("change",e=>{
   if(t.id==="spot"){st.spot=t.value;save();load();return}
   if(t.id==="model"){st.set.model=t.value;save();load();return}
   if(d.day!=null){const s=st.students[d.i],v=+d.day;s.days=t.checked?[...s.days,v]:s.days.filter(x=>x!==v)}
+  else if(d.half){st.students[d.i][d.half]=t.checked}
   else if(d.k){const s=st.students[d.i];s[d.k]=d.k==="name"||d.k==="lvl"?t.value:+t.value}
   else if(d.p){st.prof[d.p][d.f]=+t.value}
   else if(d.s){st.set[d.s]=+t.value;if(d.s==="days"||d.s==="corr"){st.set.days=Math.min(7,Math.max(1,st.set.days));save();load();return}}
   else return;
   save();run();
 });
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.del!=null){st.students.splice(+d.del,1);save();renderStudents();run()}
-  else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked=st.locked.filter(l=>!(l.day===p.day&&l.start===p.start));else st.locked.push({day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]});save();run()}
+  else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked=st.locked.filter(l=>!(l.day===p.day&&l.start===p.start&&l.lvl===p.lvl));else st.locked.push({day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]});save();run()}
+  else if(d.copy!=null){try{await navigator.clipboard.writeText(msgList[+d.copy].txt);t.textContent="Copié !"}catch(err){t.textContent="Sélectionne le texte"}setTimeout(()=>{t.textContent="Copier"},2000)}
 });
 $("#refresh").onclick=load;
 $("#replan").onclick=run;
-$("#addStu").onclick=()=>{st.students.push({name:"Nouvel élève",lvl:"kite-deb",days:[1,2,3,4,5,6,0],from:8,to:18,n:1});save();renderStudents();run()};
-$("#reset").onclick=()=>{st=JSON.parse(JSON.stringify(DEF));save();renderSettings();renderStudents();load()};
-$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText($("#msgs").textContent);$("#copied").textContent="Copié !"}catch(e){$("#copied").textContent="Sélectionne le texte et copie-le à la main."}};
+$("#addStu").onclick=()=>{st.students.push({name:"Nouvel élève",lvl:"kite-deb",days:[1,2,3,4,5,6,0],am:true,pm:true,n:1});save();renderStudents();run()};
+$("#reset").onclick=()=>{st=clone(DEF);save();renderSettings();renderStudents();load()};
 renderSettings();renderStudents();render();load();
 }
 </script>
