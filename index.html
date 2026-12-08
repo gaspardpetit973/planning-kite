@@ -76,6 +76,12 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 .days{display:flex;flex-wrap:wrap;gap:2px}
 .days label{font-size:13px;display:flex;align-items:center;gap:2px;padding:2px 5px;border-radius:4px;background:var(--bg);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
 .days input{min-height:0;width:auto;margin:0}
+.av{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:3px;flex:1 1 100%;max-width:560px}
+.av .dn,.av .hl{font-size:13px;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.av .hl{justify-content:flex-start}
+.av label{display:flex;justify-content:center;align-items:center;min-height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+.av label:has(input:checked){background:var(--go2);border-color:var(--go)}
+.av input{width:20px;height:20px;min-height:0;margin:0}
 @media(max-width:600px){.hide-s{display:none}.cell b{font-size:13px}.grid,.sess{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}.lb{font-size:11px}}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
 .set label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
@@ -193,10 +199,16 @@ if(!st||!st.prof)st=clone(DEF);
   const old=st.set||{};
   st.set={...DEF.set,...old};
   for(const k of Object.keys(DEF.prof))st.prof[k]={...DEF.prof[k],...(st.prof[k]||{}),...(k!=="pump"&&old.dur&&!(st.prof[k]||{}).dur?{dur:old.dur,cap:old.cap||3}:{})};
-  st.students=(st.students||[]).map(s=>s.am===undefined?{...s,am:(s.from??8)<st.set.mid,pm:(s.to??18)>st.set.mid}:s);
+  st.students=(st.students||[]).map(migrateStu);
   delete st.set.dur;delete st.set.cap;delete st.set.tideMin;
   st.locked=st.locked||[];
   if(!MODELS[st.set.model])st.set.model="best_match";
+}
+function migrateStu(s){
+  if(s.av)return s;
+  const am=s.am??((s.from??8)<(st?.set?.mid??13)),pm=s.pm??((s.to??18)>(st?.set?.mid??13)),av={};
+  for(let d=0;d<7;d++){const on=(s.days||[0,1,2,3,4,5,6]).includes(d);av[d]={am:on&&am,pm:on&&pm}}
+  const {days,am:_a,pm:_p,from,to,...rest}=s;return{...rest,av};
 }
 const save=()=>{try{localStorage.setItem("kiteplan",JSON.stringify(st))}catch(e){}};
 let wx=null,plan=[],unplaced=[],aro=null,tideS=[],msgList=[];
@@ -310,8 +322,8 @@ function schedule(){
   const need=[];
   st.students.forEach((s,i)=>{const done=st.locked.filter(l=>l.names.includes(s.name)).length;for(let k=done;k<s.n;k++)need.push(i)});
   const cands=i=>{const s=st.students[i],out=[];
-    for(const day of days){if(!s.days.includes(dow(day)))continue;
-      for(const hv of halves()){if(!s[hv.k])continue;
+    for(const day of days){const a=s.av[dow(day)]||{};
+      for(const hv of halves()){if(!a[hv.k])continue;
         for(let h=hv.a;h+dur(s.lvl)<=hv.b;h++){if(day===todayStr&&h<=todayH)continue;const c=slot(day,h,s.lvl);if(c.ok)out.push({day,start:h,lvl:s.lvl,c})}}}
     return out};
   const opts=need.map(i=>({i,c:cands(i)})).sort((a,b)=>a.c.length-b.c.length);
@@ -399,8 +411,7 @@ function renderStudents(){
     <input class="nm" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nom">
     <select data-i="${i}" data-k="lvl" aria-label="Activité">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
     <select data-i="${i}" data-k="n" aria-label="Nombre de cours">${[1,2,3,4,5].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours</option>`).join("")}</select>
-    <div class="days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-i="${i}" data-day="${d}" ${s.days.includes(d)?"checked":""}>${DN[d]}</label>`).join("")}</div>
-    <div class="days"><label><input type="checkbox" data-i="${i}" data-half="am" ${s.am?"checked":""}>matin</label><label><input type="checkbox" data-i="${i}" data-half="pm" ${s.pm?"checked":""}>aprèm</label></div>
+    <div class="av"><span></span>${[1,2,3,4,5,6,0].map(d=>`<span class="dn">${DN[d]}</span>`).join("")}${["am","pm"].map(h=>`<span class="hl">${h==="am"?"matin":"aprèm"}</span>${[1,2,3,4,5,6,0].map(d=>`<label title="${DL[d]} ${h==="am"?"matin":"après-midi"}"><input type="checkbox" data-i="${i}" data-av="${d}-${h}" ${s.av[d]?.[h]?"checked":""} aria-label="${esc(s.name)} disponible ${DL[d]} ${h==="am"?"matin":"après-midi"}"></label>`).join("")}`).join("")}</div>
     <button class="sm del" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button></div>`).join("");
 }
 function renderSettings(){
@@ -417,8 +428,7 @@ document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
   if(t.id==="spot"){st.spot=t.value;save();load();return}
   if(t.id==="model"){st.set.model=t.value;save();load();return}
-  if(d.day!=null){const s=st.students[d.i],v=+d.day;s.days=t.checked?[...s.days,v]:s.days.filter(x=>x!==v)}
-  else if(d.half){st.students[d.i][d.half]=t.checked}
+  if(d.av){const [dd,h]=d.av.split("-"),s=st.students[d.i];s.av[dd]={...(s.av[dd]||{}),[h]:t.checked}}
   else if(d.k){const s=st.students[d.i];s[d.k]=d.k==="name"||d.k==="lvl"?t.value:+t.value}
   else if(d.p){st.prof[d.p][d.f]=+t.value}
   else if(d.s){st.set[d.s]=+t.value;if(d.s==="days"||d.s==="corr"){st.set.days=Math.min(7,Math.max(1,st.set.days));save();load();return}}
@@ -433,8 +443,8 @@ document.addEventListener("click",async e=>{
 });
 $("#refresh").onclick=load;
 $("#replan").onclick=run;
-$("#addStu").onclick=()=>{st.students.push({name:"Nouvel élève",lvl:"kite-deb",days:[1,2,3,4,5,6,0],am:true,pm:true,n:1});save();renderStudents();run()};
-$("#reset").onclick=()=>{st=clone(DEF);save();renderSettings();renderStudents();load()};
+$("#addStu").onclick=()=>{st.students.push(migrateStu({name:"Nouvel élève",lvl:"kite-deb",n:1}));save();renderStudents();run()};
+$("#reset").onclick=()=>{st=clone(DEF);st.students=st.students.map(migrateStu);save();renderSettings();renderStudents();load()};
 renderSettings();renderStudents();render();load();
 }
 </script>
