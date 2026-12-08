@@ -68,13 +68,15 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 .empty{font-size:14px;color:var(--mut);padding:6px 0}
 .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
-.stu{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.stu input,.stu select{width:100%;min-height:40px;padding:6px 8px}
+.stu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.stu input.nm,.stu select{min-height:40px;padding:6px 8px}
+.stu .nm{flex:1 1 100%;width:100%;font-weight:600}
+.stu select{flex:1 1 140px;width:auto;max-width:220px}
+.stu .del{margin-left:auto}
 .days{display:flex;flex-wrap:wrap;gap:2px}
 .days label{font-size:13px;display:flex;align-items:center;gap:2px;padding:2px 5px;border-radius:4px;background:var(--bg);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
 .days input{min-height:0;width:auto;margin:0}
-@media(max-width:1100px){.stu{grid-template-columns:minmax(0,1.4fr) auto auto auto}.stu .days{grid-column:1/-1;order:9}}
-@media(max-width:600px){.stu{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 0}.stu .nm{grid-column:1/-1}.hide-s{display:none}.cell b{font-size:13px}.grid,.sess{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}.lb{font-size:11px}}
+@media(max-width:600px){.hide-s{display:none}.cell b{font-size:13px}.grid,.sess{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}.lb{font-size:11px}}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
 .set label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
 .set input{width:100%}
@@ -399,7 +401,7 @@ function renderStudents(){
     <select data-i="${i}" data-k="n" aria-label="Nombre de cours">${[1,2,3,4,5].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours</option>`).join("")}</select>
     <div class="days">${[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" data-i="${i}" data-day="${d}" ${s.days.includes(d)?"checked":""}>${DN[d]}</label>`).join("")}</div>
     <div class="days"><label><input type="checkbox" data-i="${i}" data-half="am" ${s.am?"checked":""}>matin</label><label><input type="checkbox" data-i="${i}" data-half="pm" ${s.pm?"checked":""}>aprèm</label></div>
-    <button class="sm" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">✕</button></div>`).join("");
+    <button class="sm del" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button></div>`).join("");
 }
 function renderSettings(){
   $("#model").innerHTML=Object.entries(MODELS).map(([k,v])=>`<option value="${k}" ${k===st.set.model?"selected":""}>${v}</option>`).join("");
