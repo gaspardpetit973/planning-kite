@@ -38,11 +38,9 @@ def get(url, timeout=60):
 def latest_run():
     """Dernier run AROME-OM Guyane publié, en remontant jusqu'à 3 jours."""
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+    now -= dt.timedelta(hours=now.hour % 3)  # les runs sont à 00, 03, 06… UTC
     for back in range(0, 72, 3):
-        t = now - dt.timedelta(hours=back)
-        if t.hour % 3:
-            continue
-        run = t.strftime("%Y-%m-%dT%H:00:00Z")
+        run = (now - dt.timedelta(hours=back)).strftime("%Y-%m-%dT%H:00:00Z")
         xml = get(f"{BUCKET}/?list-type=2&prefix=pnt/{run}/arome-om/GUYANE/0025/SP1/").decode()
         keys = re.findall(r"<Key>([^<]+)</Key>", xml)
         if any("__048H__" in k for k in keys):  # run complet
