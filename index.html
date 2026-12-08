@@ -93,6 +93,8 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 4px;b
 .msg.now{border-color:var(--kite);box-shadow:0 0 0 2px color-mix(in srgb,var(--kite) 35%,transparent)}
 .msg .when{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
 .msg p{margin:6px 0 0;font-size:15px;white-space:pre-wrap}
+.msg.sent{opacity:.55}
+.mh{font-size:20px;margin:14px 0 8px}.mh:first-child{margin-top:0}
 small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
 </style>
 </head>
@@ -137,7 +139,7 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     <div>
       <h2>Messages à envoyer</h2>
       <div id="msgs"><p class="stat">Le planning apparaîtra ici.</p></div>
-      <small class="note">Chaque message est à envoyer à l'heure indiquée (avant le cours), par WhatsApp ou SMS. Touche « Copier » puis colle-le dans la conversation de l'élève.</small>
+      <small class="note">Touche « Copier », colle le message dans la conversation WhatsApp ou SMS de l'élève, puis « Marquer envoyé » pour t'y retrouver.</small>
     </div>
   </div>
 </section>
@@ -392,18 +394,31 @@ function render(){
 }
 
 function renderMsgs(){
-  const S=st.set,now=nowLocal();
-  msgList=plan.map(p=>{
-    const start=msOf(p.day+"T00:00")+p.start*3600000,send=start-S.notice*60000,c=p.check,act=LEVELS[p.lvl].toLowerCase();
-    const who=p.names.join(" et "),end=fmtH(p.start+dur(p.lvl));
-    const txt=c.ok
-      ?`Salut ${who} ! C'est confirmé pour ton cours de ${act} à ${fmtH(p.start)} (jusqu'à ${end}). Rendez-vous ${spot().places?"au "+c.place.charAt(0).toLowerCase()+c.place.slice(1):"à "+c.place}, marée ${c.high?"haute":"basse"}. ${isPump(p.lvl)?"Pas de vent, parfait pour le pumping !":`Vent prévu ${c.w} nœuds.`}${c.wh!=null?` Vagues ${num(c.wh)} m.`:""} À tout de suite !`
-      :`Salut ${who}, désolé : le cours de ${act} de ${fmtH(p.start)} est annulé (${c.why}). Je te propose un autre créneau très vite.`;
-    return{p,send,start,txt};
-  }).filter(m=>m.start>now).sort((a,b)=>a.send-b.send);
-  $("#msgs").innerHTML=msgList.length?msgList.map((m,i)=>{const soon=m.send-now<3600000;return `<div class="msg ${soon?"now":""}">
-      <div class="when"><span>${m.send<=now?"À envoyer maintenant":`À envoyer ${dayOf(m.send)===dayOf(now)?"aujourd'hui":esc(fmtDay(dayOf(m.send)).toLowerCase())} à ${hm(m.send)}`} · ${esc(m.p.names.join(", "))}</span><button class="sm" data-copy="${i}">Copier</button></div>
-      <p>${esc(m.txt)}</p></div>`}).join(""):`<p class="stat">Aucun cours à venir pour l'instant.</p>`;
+  const S=st.set,now=nowLocal(),today=dayOf(now);
+  st.sent=Object.fromEntries(Object.entries(st.sent||{}).filter(([k])=>k.slice(0,10)>=today));
+  const lieu=c=>spot().places?"au "+c.place.charAt(0).toLowerCase()+c.place.slice(1):"à "+c.place;
+  const quand=day=>day===today?"aujourd'hui":"le "+fmtDay(day).toLowerCase();
+  const props=[],confs=[];
+  plan.forEach(p=>{
+    const start=msOf(p.day+"T00:00")+p.start*3600000;if(start<=now)return;
+    const send=start-S.notice*60000,c=p.check,act=LEVELS[p.lvl].toLowerCase(),h1=fmtH(p.start),h2=fmtH(p.start+dur(p.lvl));
+    p.names.forEach(nm=>{
+      const base=`${p.day}|${p.start}|${p.lvl}|${nm}`;
+      if(c.ok)props.push({key:base+"|prop",nm,p,start,txt:`Salut ${nm} ! Je te propose un cours de ${act} ${quand(p.day)} de ${h1} à ${h2}, ${lieu(c)}, à marée ${c.high?"haute":"basse"}. Je t'envoie un message ${S.notice} minutes avant le cours pour te confirmer s'il est maintenu ou annulé selon la météo. Ça te va ?`});
+      confs.push({key:base+"|conf",nm,p,start,send,txt:c.ok
+        ?`Salut ${nm} ! C'est confirmé pour ton cours de ${act} à ${h1} (jusqu'à ${h2}). Rendez-vous ${lieu(c)}, marée ${c.high?"haute":"basse"}. ${isPump(p.lvl)?"Pas de vent, parfait pour le pumping !":`Vent prévu ${c.w} nœuds.`}${c.wh!=null?` Vagues ${num(c.wh)} m.`:""} À tout de suite !`
+        :`Salut ${nm}, désolé : le cours de ${act} de ${h1} est annulé (${c.why}). Je te propose un autre créneau très vite.`});
+    });
+  });
+  props.sort((a,b)=>a.start-b.start);confs.sort((a,b)=>a.send-b.send);
+  msgList=[...props,...confs];
+  const msgCard=(m,i,when,hot)=>{const sent=!!st.sent[m.key];return `<div class="msg ${hot&&!sent?"now":""} ${sent?"sent":""}">
+      <div class="when"><span>${when} · ${esc(m.nm)}</span><span class="ctl"><button class="sm" data-copy="${i}">Copier</button><button class="sm" data-sent="${i}">${sent?"Envoyé ✓":"Marquer envoyé"}</button></span></div>
+      <p>${esc(m.txt)}</p></div>`};
+  const lessonW=m=>`Cours ${quand(m.p.day)} à ${fmtH(m.p.start)}`;
+  $("#msgs").innerHTML=!msgList.length?`<p class="stat">Aucun cours à venir pour l'instant.</p>`:
+    `<h3 class="mh">1. Proposer le cours, à envoyer tout de suite</h3>${props.length?props.map((m,i)=>msgCard(m,i,lessonW(m),true)).join(""):`<p class="stat">Aucune proposition à envoyer.</p>`}
+     <h3 class="mh">2. Confirmer ou annuler, ${S.notice} min avant le cours</h3>${confs.map((m,j)=>msgCard(m,props.length+j,m.send<=now?"À envoyer maintenant":`À envoyer ${dayOf(m.send)===today?"aujourd'hui":esc(fmtDay(dayOf(m.send)).toLowerCase())} à ${hm(m.send)}`,m.send-now<3600000)).join("")}`;
 }
 
 function renderStudents(){
@@ -439,6 +454,7 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.del!=null){st.students.splice(+d.del,1);save();renderStudents();run()}
   else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked=st.locked.filter(l=>!(l.day===p.day&&l.start===p.start&&l.lvl===p.lvl));else st.locked.push({day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]});save();run()}
+  else if(d.sent!=null){const k=msgList[+d.sent].key;st.sent=st.sent||{};if(st.sent[k])delete st.sent[k];else st.sent[k]=1;save();renderMsgs()}
   else if(d.copy!=null){try{await navigator.clipboard.writeText(msgList[+d.copy].txt);t.textContent="Copié !"}catch(err){t.textContent="Sélectionne le texte"}setTimeout(()=>{t.textContent="Copier"},2000)}
 });
 $("#refresh").onclick=load;
