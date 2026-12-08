@@ -1,0 +1,2 @@
+eccodes==2.50.1
+eccodeslib==2.50.0.34

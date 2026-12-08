@@ -1,0 +1,63 @@
+name: Mise à jour AROME et page
+
+on:
+  schedule:
+    - cron: "20 */3 * * *"   # toutes les 3 heures
+  workflow_dispatch:          # bouton « Run workflow » pour lancer à la main
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installer le lecteur GRIB
+        run: pip install -r requirements.txt
+
+      - name: Récupérer AROME Outre-mer Guyane
+        continue-on-error: true   # si Météo-France ne répond pas, la page reste en ligne (avec IFS)
+        run: python arome_guyane.py
+
+      - name: Préparer le site
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          [ -f arome.json ] && cp arome.json _site/ || echo "pas de arome.json cette fois"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Garder la tâche automatique active (GitHub la coupe après 60 jours sans activité)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/arome.yml/enable"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
