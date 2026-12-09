@@ -236,7 +236,11 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     </div>
     <div class="set" id="settings"></div>
   </div>
-  <div class="ctl" style="margin-top:16px"><button id="reset">Tout effacer et remettre les élèves d'exemple</button></div>
+  <h3 style="margin:24px 0 8px">Sauvegarde</h3>
+  <p class="note" style="margin:0 0 8px">Crée un fichier avec tous tes élèves, forfaits, cours et réglages. Garde-le dans Fichiers ou envoie-le-toi par mail. « Restaurer » recharge ce fichier, par exemple sur un nouvel iPad ou une nouvelle icône.</p>
+  <div class="ctl"><button id="bkSave" class="pri">Sauvegarder mes données</button><button id="bkLoad">Restaurer une sauvegarde</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <p class="note" id="bkMsg" role="status" style="margin:8px 0 0"></p>
+  <div class="ctl" style="margin-top:24px"><button id="reset">Tout effacer et remettre les élèves d'exemple</button></div>
 </section>
 </main>
 
@@ -839,6 +843,23 @@ $("#refresh").onclick=load;
 $("#replan").onclick=run;
 $("#addLes").onclick=()=>openEd(null);
 $("#addStu").onclick=()=>{let nm="Nouvel élève",k=2;while(stuBy(nm))nm=`Nouvel élève ${k++}`;st.students.unshift(migrateStu({name:nm,lvl:"kite-deb",n:1}));$("#q").value="";$("#qf").value="all";save();renderStudents();run();const f=$("#students .nm");f.focus();f.select()};
+$("#bkSave").onclick=async()=>{
+  save();const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const name=`planniglisse-sauvegarde-${day}.json`,txt=JSON.stringify({app:"planniglisse",v:1,date:d.toISOString(),data:st});
+  const f=new File([txt],name,{type:"application/json"}),n=st.students.length;
+  const ok=()=>{$("#bkMsg").textContent=`Sauvegarde prête : ${n} élève${n>1?"s":""}, fichier « ${name} ».`};
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Sauvegarde Planniglisse"});ok();return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok()};
+$("#bkLoad").onclick=()=>$("#bkFile").click();
+$("#bkFile").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";if(!file)return;
+  let o;try{o=JSON.parse(await file.text())}catch(x){}
+  const d=o&&(o.data||o);
+  if(!d||!d.prof||!Array.isArray(d.students)){$("#bkMsg").textContent="Ce fichier n'est pas une sauvegarde Planniglisse.";return}
+  const n=d.students.length,when=o.date?` du ${new Date(o.date).toLocaleDateString("fr-FR")}`:"";
+  if(!confirm(`Remplacer les données actuelles par la sauvegarde${when} (${n} élève${n>1?"s":""}) ?`))return;
+  try{localStorage.setItem("kiteplan",JSON.stringify(d))}catch(x){$("#bkMsg").textContent="Impossible d'enregistrer la sauvegarde sur cet appareil.";return}
+  location.reload()};
 $("#reset").onclick=()=>{if(!confirm("Effacer TOUS tes élèves, forfaits et réglages, et remettre les exemples ? C'est définitif."))return;st=clone(DEF);st.students=st.students.map(migrateStu);st.blocked=[];st.doneL=[];st.sent={};save();renderSettings();renderStudents();load()};
 let tab0="today";try{tab0=localStorage.getItem("kiteplan.tab")||"today"}catch(e){}
 showTab(tab0);
