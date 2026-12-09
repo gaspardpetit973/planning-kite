@@ -12,33 +12,42 @@
    PICTURE each day split in morning / afternoon boards: wind, sky, tide, waves per hour, lessons on top
    COLOUR white sand, deep Atlantic blue, kite orange accent, green/red for go/no-go, violet for pumping foil
    TYPE Barlow Condensed + Barlow
-   LAYOUT header band, week board full width (morning and afternoon side by side on wide screens), students + messages below */
-:root{color-scheme:light dark;--bg:#ffffff;--ink:#0b2230;--mut:#4f6672;--sea:#0a4a6e;--line:#d5e3ea;--go:#1f9d55;--go2:#c9f0d8;--mid:#f4d35e;--no:#eef2f4;--bad:#d4372c;--card:#f6fafc;--pump:#e4dcfb;--hi:#cfe5f7;--lo:#f3ead6;--wv:#0f6aa8;--kite:#ff6a1a}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1a24;--ink:#e8f1f5;--mut:#9db3bf;--sea:#0e3d59;--line:#21404f;--go:#3ccf7a;--go2:#14472b;--mid:#7a6418;--no:#132733;--bad:#ff6b5e;--card:#0f2431;--pump:#30285a;--hi:#173c58;--lo:#3a3222;--wv:#7cc4f5}}
-:root[data-theme=dark]{--bg:#0a1a24;--ink:#e8f1f5;--mut:#9db3bf;--sea:#0e3d59;--line:#21404f;--go:#3ccf7a;--go2:#14472b;--mid:#7a6418;--no:#132733;--bad:#ff6b5e;--card:#0f2431;--pump:#30285a;--hi:#173c58;--lo:#3a3222;--wv:#7cc4f5}
+   LAYOUT header band, tab bar (Aujourd'hui, Planning, Élèves, Messages, Réglages), one pane at a time */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#0b2230;--mut:#4f6672;--sea:#0a4a6e;--line:#d5e3ea;--go:#1f9d55;--go2:#c9f0d8;--mid:#f4d35e;--no:#eef2f4;--bad:#d4372c;--card:#f6fafc;--pump:#e4dcfb;--hi:#cfe5f7;--lo:#f3ead6;--wv:#0f6aa8;--kite:#ff6a1a;--due:#fbe1de;--duei:#8a1c14;--end:#f8e7a6;--endi:#5a4500}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1a24;--ink:#e8f1f5;--mut:#9db3bf;--sea:#0e3d59;--line:#21404f;--go:#3ccf7a;--go2:#14472b;--mid:#7a6418;--no:#132733;--bad:#ff6b5e;--card:#0f2431;--pump:#30285a;--hi:#173c58;--lo:#3a3222;--wv:#7cc4f5;--due:#4a1a16;--duei:#ffc2bb;--end:#4a3d0c;--endi:#ffe9a6}}
+:root[data-theme=dark]{--bg:#0a1a24;--ink:#e8f1f5;--mut:#9db3bf;--sea:#0e3d59;--line:#21404f;--go:#3ccf7a;--go2:#14472b;--mid:#7a6418;--no:#132733;--bad:#ff6b5e;--card:#0f2431;--pump:#30285a;--hi:#173c58;--lo:#3a3222;--wv:#7cc4f5;--due:#4a1a16;--duei:#ffc2bb;--end:#4a3d0c;--endi:#ffe9a6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}h4{font-size:18px;color:var(--mut);margin-bottom:4px}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .top{background:#0a4a6e;background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 .top p{margin:4px 0 0;color:#cfe6f2}
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:6px max(5vw,16px);overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;white-space:nowrap;padding:8px 14px}
+@media(max-width:600px){.tabs{padding:6px 8px;gap:2px}.tabs button{padding:8px 9px;font-size:15px}}
+.tabs button[aria-selected=true]{background:#0a4a6e;background:var(--sea);color:#fff}
+.tabs .bd{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--kite);color:#1a0a00;font-size:13px;line-height:22px}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select,input,button{font:inherit;font-size:16px}
-select,input{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:44px}
+select,input,button,textarea{font:inherit;font-size:16px}
+select,input,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{width:100%;min-height:70px;resize:vertical}
 .top select{border-color:#3d7a9c}
 button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;font-weight:600}
-button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--kite);outline-offset:1px}
+button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--kite);outline-offset:1px}
 .pri{background:var(--kite);border-color:var(--kite);color:#1a0a00}
 .sm{min-height:36px;padding:4px 10px;font-size:14px}
 .stat{font-size:14px;color:var(--mut)}
 .alert{border-left:4px solid var(--bad);background:#fbe7e5;background:color-mix(in srgb,var(--bad) 10%,var(--bg));padding:10px 14px;border-radius:6px;margin-bottom:12px}
 .ok{border-left-color:var(--go);background:#e3f4ea;background:color-mix(in srgb,var(--go) 10%,var(--bg))}
+.info{border-left-color:var(--kite);background:#fff0e6;background:color-mix(in srgb,var(--kite) 10%,var(--bg))}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-bottom:12px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .day{border-top:1px solid var(--line);padding:14px 0}
 .dh{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:8px}
+.dh .sm{margin-left:auto}
 .tides{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
 .tides span{font-size:14px;padding:2px 8px;border-radius:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tides .pm{background:var(--hi)}.tides .bm{background:var(--lo)}
@@ -46,7 +55,7 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 @media(max-width:900px){.halves{grid-template-columns:minmax(0,1fr)}}
 .grid{display:grid;grid-template-columns:50px repeat(var(--n),minmax(0,1fr));gap:2px;margin-top:2px}
 .lb{font-size:12px;color:var(--mut);display:flex;align-items:center;line-height:1.1}
-.hr{font-size:13px;color:var(--mut);text-align:center}
+.hr{font-size:13px;color:var(--mut);text-align:center;border-radius:4px}
 .cell,.sk,.td,.wv{border-radius:4px;text-align:center;font-size:13px;line-height:1.2;padding:4px 0 3px;font-variant-numeric:tabular-nums}
 .cell{background:var(--no)}.cell b{display:block;font-size:15px}
 .cell .ar{display:inline-block;font-size:12px}
@@ -56,37 +65,55 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 .sk .rn{color:#1f7fc4;font-weight:600}.sk .hv{color:#fff;background:#1f7fc4;border-radius:3px;margin:0 2px}.sk .storm{color:var(--bad);font-weight:700}
 .td.h{background:var(--hi)}.td.l{background:var(--lo)}.td b{display:block;font-size:13px}
 .wv{background:var(--card);border:1px solid var(--line);color:var(--wv)}.wv b{display:block;font-size:13px}
+.drop{outline:3px solid var(--kite);outline-offset:-2px}
 .sess{display:grid;grid-template-columns:50px repeat(var(--n),minmax(0,1fr));gap:4px 2px;margin-top:6px}
-.les{border-radius:8px;padding:8px 10px;background:#0a4a6e;background:var(--sea);color:#fff;font-size:14px;line-height:1.35;border-left:5px solid var(--kite)}
+.les{position:relative;border-radius:8px;padding:8px 10px;background:#0a4a6e;background:var(--sea);color:#fff;font-size:14px;line-height:1.35;border-left:5px solid var(--kite)}
 .les.pump{background:#4b3a8f}
 .les.warn{background:var(--bad);border-left-color:#fff}
 .les.lock{box-shadow:inset 0 0 0 2px var(--kite)}
-.les strong{font-family:"Barlow Condensed";font-size:20px;display:block}
+.les strong{font-family:"Barlow Condensed";font-size:20px;display:block;padding-right:34px}
 .les .pl{display:block;font-weight:600;margin:2px 0;color:#ffe2cf}
 .les .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .les button{background:#ffffff22;color:#fff;border-color:#ffffff55}
+.les .grip{position:absolute;top:4px;right:4px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#ffffff22;font-size:20px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(pointer:fine){.les{cursor:grab}}
+.ghost{position:fixed;z-index:60;pointer-events:none;width:260px;transform:translate(-50%,-115%);box-shadow:0 10px 30px #0007;opacity:.96}
+.ghost .gt{display:block;margin-top:6px;font-weight:700;color:#fff}
+body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 .empty{font-size:14px;color:var(--mut);padding:6px 0}
 .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.search{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.search input{flex:2 1 220px}.search select{flex:1 1 160px}
 .stu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .stu input.nm,.stu select{min-height:40px;padding:6px 8px}
 .stu .nm{flex:2 1 200px;width:auto;font-weight:600}
 .stu .tel{flex:1 1 170px;width:auto;min-height:40px;padding:6px 8px}
-.wa{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;background:#25d366;color:#06331a;border:1px solid #1fb457}
-.wa:focus-visible{outline:3px solid var(--kite);outline-offset:1px}
-.notel{font-size:13px;color:var(--mut)}
 .stu select{flex:1 1 140px;width:auto;max-width:220px}
 .stu .del{margin-left:auto}
-.days{display:flex;flex-wrap:wrap;gap:2px}
-.days label{font-size:13px;display:flex;align-items:center;gap:2px;padding:2px 5px;border-radius:4px;background:var(--bg);border:1px solid var(--line);cursor:pointer;white-space:nowrap}
-.days input{min-height:0;width:auto;margin:0}
+.wa{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;background:#25d366;color:#06331a;border:1px solid #1fb457}
+.wa:focus-visible{outline:3px solid var(--kite);outline-offset:1px}
 .av{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr));gap:3px;flex:1 1 100%;max-width:560px}
 .av .dn,.av .hl{font-size:13px;color:var(--mut);display:flex;align-items:center;justify-content:center}
 .av .hl{justify-content:flex-start}
 .av label{display:flex;justify-content:center;align-items:center;min-height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
 .av label:has(input:checked){background:var(--go2);border-color:var(--go)}
 .av input{width:20px;height:20px;min-height:0;margin:0}
-@media(max-width:600px){.hide-s{display:none}.cell b{font-size:13px}.grid,.sess{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}.lb{font-size:11px}}
+.det{flex:1 1 100%;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.det summary{cursor:pointer;padding:8px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;list-style:none}
+.det summary::-webkit-details-marker{display:none}
+.det summary::before{content:"▸";color:var(--mut);margin-right:2px}
+.det[open] summary::before{content:"▾"}
+.det .in{padding:4px 12px 12px}
+.fin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
+@media(max-width:600px){.fin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fin label,.lab{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
+.fin input{width:100%}
+.steps{list-style:none;padding:0;margin:6px 0 10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px}
+.steps label{display:flex;gap:8px;align-items:center;font-size:15px;min-height:36px;cursor:pointer}
+.steps input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--no);color:var(--ink);white-space:nowrap}
+.tag.due{background:var(--due);color:var(--duei)}.tag.end{background:var(--end);color:var(--endi)}.tag.okk{background:var(--go2)}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px}
 .set label{display:flex;flex-direction:column;font-size:14px;color:var(--mut);gap:4px}
 .set input{width:100%}
@@ -100,6 +127,30 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:6px 4px;b
 .msg.sent{opacity:.55}
 .mh{font-size:20px;margin:14px 0 8px}.mh:first-child{margin-top:0}
 small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
+.now-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:14px}
+.tcard{border:1px solid var(--line);border-left:6px solid var(--kite);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--card)}
+.tcard.warn{border-left-color:var(--bad)}.tcard.pump{border-left-color:#7b61d6}.tcard.done{border-left-color:var(--go);opacity:.75}
+.tcard .hd{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.tcard .hd strong{font-family:"Barlow Condensed";font-size:24px}
+.tcard .cond{margin:4px 0 6px}
+.tst{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tst .who{display:flex;align-items:center;gap:8px;font-weight:600;min-height:40px;cursor:pointer}
+.tst .who input{width:22px;height:22px;min-height:0;margin:0}
+.tst .r{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.ovl{position:fixed;inset:0;background:#0009;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.box{background:var(--bg);color:var(--ink);border-radius:12px;padding:18px;width:min(580px,100%);box-shadow:0 20px 50px #0008}
+.box .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin:12px 0}
+@media(max-width:560px){.box .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.box select{width:100%}
+.chk{padding:8px 12px;border-radius:8px;margin:0 0 12px}
+.pick{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.pick label{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer;min-height:44px}
+.pick label:has(input:checked){background:var(--go2)}
+.pick input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.pick small{color:var(--mut);margin-left:auto}
+.box .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.box .foot .sp{flex:1}
+@media(max-width:600px){.hide-s{display:none}.cell b{font-size:13px}.grid,.sess{grid-template-columns:40px repeat(var(--n),minmax(0,1fr))}.lb{font-size:11px}}
 </style>
 </head>
 <body>
@@ -114,10 +165,19 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     <button id="refresh" class="pri">Actualiser la météo</button>
   </div>
 </header>
+<nav class="tabs" id="tabs" aria-label="Sections"></nav>
 
 <main>
-<section class="band">
+<section class="band" data-pane="today">
+  <div id="today"><p class="stat">Chargement des prévisions…</p></div>
+</section>
+
+<section class="band" data-pane="week" hidden>
   <div id="alerts"></div>
+  <div class="ctl" style="margin-bottom:12px">
+    <button id="addLes" class="pri">+ Ajouter un cours</button>
+    <span class="stat">Pour déplacer un cours, fais-le glisser avec la poignée ⠿ (ou la souris) sur une autre heure ou un autre jour. Il devient alors un cours fixé.</span>
+  </div>
   <div class="legend">
     <span><i style="background:var(--go2)"></i>Bon pour débutants</span>
     <span><i style="background:#f8e7a6"></i>Intermédiaires et confirmés</span>
@@ -129,26 +189,38 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
   <div id="board"><p class="stat">Chargement des prévisions…</p></div>
 </section>
 
-<section class="band" style="background:var(--card)">
-  <div class="cols">
-    <div>
-      <h2>Élèves à placer</h2>
-      <div id="students"></div>
-      <div class="ctl" style="margin-top:12px">
-        <button id="addStu">+ Ajouter un élève</button>
-        <button id="replan" class="pri">Recalculer le planning</button>
-      </div>
-      <div id="unplaced" style="margin-top:18px"></div>
-    </div>
-    <div>
-      <h2>Messages à envoyer</h2>
-      <div id="msgs"><p class="stat">Le planning apparaîtra ici.</p></div>
-      <small class="note">« WhatsApp » ouvre la conversation de l'élève avec le message déjà écrit (sans numéro enregistré, WhatsApp te laisse choisir le contact). Il ne reste qu'à appuyer sur Envoyer. Sinon, touche « Copier », colle le message dans la conversation WhatsApp ou SMS de l'élève, puis « Marquer envoyé » pour t'y retrouver.</small>
-    </div>
+<section class="band" data-pane="stu" hidden>
+  <h2>Élèves</h2>
+  <div class="search">
+    <input id="q" type="search" placeholder="Rechercher un élève (nom ou téléphone)" aria-label="Rechercher un élève" autocomplete="off">
+    <select id="qf" aria-label="Filtrer les élèves">
+      <option value="all">Tous les élèves</option>
+      <option value="kite">Kite</option>
+      <option value="wing">Wing</option>
+      <option value="pump">Pumping foil</option>
+      <option value="due">Doivent de l'argent</option>
+      <option value="end">Forfait terminé</option>
+      <option value="none">Sans créneau cette semaine</option>
+    </select>
+  </div>
+  <p class="stat" id="qn"></p>
+  <div class="ctl" style="margin-bottom:6px">
+    <button id="addStu">+ Ajouter un élève</button>
+    <button id="replan" class="pri">Recalculer le planning</button>
+  </div>
+  <div id="students"></div>
+  <div id="unplaced" style="margin-top:18px"></div>
+</section>
+
+<section class="band" data-pane="msg" hidden>
+  <h2>Messages à envoyer</h2>
+  <div style="max-width:760px">
+    <div id="msgs"><p class="stat">Le planning apparaîtra ici.</p></div>
+    <small class="note">« WhatsApp » ouvre la conversation de l'élève avec le message déjà écrit (sans numéro enregistré, WhatsApp te laisse choisir le contact). Il ne reste qu'à appuyer sur Envoyer. Quand la proposition est envoyée, le cours est fixé : il ne bougera plus tout seul. Sinon, touche « Copier », colle le message dans WhatsApp ou SMS, puis « Marquer envoyé ».</small>
   </div>
 </section>
 
-<section class="band">
+<section class="band" data-pane="set" hidden>
   <h2>Réglages de l'école</h2>
   <div class="cols">
     <div>
@@ -158,9 +230,11 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     </div>
     <div class="set" id="settings"></div>
   </div>
-  <div class="ctl" style="margin-top:16px"><button id="reset">Remettre les réglages et élèves d'exemple</button></div>
+  <div class="ctl" style="margin-top:16px"><button id="reset">Tout effacer et remettre les élèves d'exemple</button></div>
 </section>
 </main>
+
+<div class="ovl" id="ovl" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="edT" id="edBox"></div></div>
 
 <script>
 {
@@ -174,6 +248,13 @@ const SPOTS=[
 const PLACES={high:"Club nautique La Pirogue (Mahury)",low:"Club de voile de l'APCAT",pumpHigh:"ponton du Mahury (La Pirogue)",pumpLow:"ponton de l'APCAT"};
 const MODELS={arome:"AROME 2,5 km (Météo-France, 48 h, puis IFS)",best_match:"Auto (meilleur choix)",ecmwf_ifs:"IFS-HRES 9 km (ECMWF, sur Windguru)",gfs_seamless:"GFS 13 km (sur Windguru)",icon_global:"ICON 13 km (sur Windguru)",gem_global:"GDPS 15 km (canadien, sur Windguru)",meteofrance_arpege_world:"ARPEGE Météo-France (≈4 jours)"};
 const LEVELS={"kite-deb":"Kite débutant","kite-int":"Kite intermédiaire","kite-conf":"Kite confirmé","wing-deb":"Wing débutant","wing-int":"Wing intermédiaire","wing-conf":"Wing confirmé","pump":"Pumping foil"};
+// Étapes de progression par discipline (cochées dans la fiche de l'élève)
+const STEPS={
+  kite:["Sécurité, météo et montage","Pilotage de l'aile au sol","Décollage et atterrissage","Nage tractée (body drag)","Récupérer sa planche","Waterstart","Naviguer dans les deux sens","Remonter au vent","Virages (jibe)","Autonome"],
+  wing:["Sécurité et matériel","Maniement de l'aile à terre","Planche à genoux","Debout sur la planche","Naviguer dans les deux sens","Remonter au vent","Virements et empannages","Premiers décollages en foil","Naviguer en foil","Autonome"],
+  pump:["Équilibre sur le foil au ponton","Premiers pompages","Départ du ponton","Tenir 10 secondes","Tenir 30 secondes","Virages en pompant","Départ dans l'eau"]
+};
+const DISC={kite:"kite",wing:"wing",pump:"pumping foil"};
 const DEF={
   spot:"montjoly",
   prof:{
@@ -187,9 +268,9 @@ const DEF={
   },
   set:{start:8,mid:13,end:18,rainMm:2,days:7,gap:0,model:"arome",corr:0,aromeUrl:"arome.json",tideRef:0,tideShift:0,notice:30},
   students:[
-    {name:"Léa",lvl:"kite-deb",days:[1,2,3,4,5],am:true,pm:true,n:2},
+    {name:"Léa",lvl:"kite-deb",days:[1,2,3,4,5],am:true,pm:true,n:2,pack:5,used:2,price:400,paid:200,prog:{kite:[0,1,2]}},
     {name:"Marc",lvl:"kite-deb",days:[3,6,0],am:true,pm:true,n:1},
-    {name:"Sophie",lvl:"wing-deb",days:[1,2,3,4,5,6,0],am:true,pm:false,n:1},
+    {name:"Sophie",lvl:"wing-deb",days:[1,2,3,4,5,6,0],am:true,pm:false,n:1,pack:3,used:3,price:240,paid:240},
     {name:"Thomas",lvl:"kite-conf",days:[5,6,0],am:true,pm:true,n:2},
     {name:"Inès",lvl:"wing-conf",days:[2,4,6],am:false,pm:true,n:1},
     {name:"Hugo",lvl:"pump",days:[1,2,3,4,5,6,0],am:true,pm:true,n:1}
@@ -199,6 +280,7 @@ const DEF={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 let st;
 try{st=JSON.parse(localStorage.getItem("kiteplan"))}catch(e){}
 if(!st||!st.prof)st=clone(DEF);
@@ -209,14 +291,16 @@ if(!st||!st.prof)st=clone(DEF);
   for(const k of Object.keys(DEF.prof))st.prof[k]={...DEF.prof[k],...(st.prof[k]||{}),...(k!=="pump"&&old.dur&&!(st.prof[k]||{}).dur?{dur:old.dur,cap:old.cap||3}:{})};
   st.students=(st.students||[]).map(migrateStu);
   delete st.set.dur;delete st.set.cap;delete st.set.tideMin;
-  st.locked=st.locked||[];
+  st.locked=st.locked||[];st.blocked=st.blocked||[];st.doneL=st.doneL||[];st.sent=st.sent||{};
   if(!MODELS[st.set.model])st.set.model="best_match";
 }
 function migrateStu(s){
-  if(s.av)return s;
-  const am=s.am??((s.from??8)<(st?.set?.mid??13)),pm=s.pm??((s.to??18)>(st?.set?.mid??13)),av={};
-  for(let d=0;d<7;d++){const on=(s.days||[0,1,2,3,4,5,6]).includes(d);av[d]={am:on&&am,pm:on&&pm}}
-  const {days,am:_a,pm:_p,from,to,...rest}=s;return{...rest,av};
+  if(!s.av){
+    const am=s.am??((s.from??8)<(st?.set?.mid??13)),pm=s.pm??((s.to??18)>(st?.set?.mid??13)),av={};
+    for(let d=0;d<7;d++){const on=(s.days||[0,1,2,3,4,5,6]).includes(d);av[d]={am:on&&am,pm:on&&pm}}
+    const {days,am:_a,pm:_p,from,to,...rest}=s;s={...rest,av};
+  }
+  return{pack:0,used:0,price:0,paid:0,prog:{},notes:"",hist:[],...s};
 }
 const save=()=>{try{localStorage.setItem("kiteplan",JSON.stringify(st))}catch(e){}};
 let wx=null,plan=[],unplaced=[],aro=null,tideS=[],msgList=[];
@@ -228,6 +312,8 @@ const card=d=>["N","NE","E","SE","S","SO","O","NO"][Math.round(d/45)%8];
 const inSector=d=>{const s=spot();return s.dirMin<=s.dirMax?d>=s.dirMin&&d<=s.dirMax:d>=s.dirMin||d<=s.dirMax};
 const dur=l=>st.prof[l].dur,cap=l=>st.prof[l].cap;
 const isPump=l=>l==="pump";
+const disc=l=>l.split("-")[0];
+const stuBy=nm=>st.students.find(s=>s.name===nm);
 // heures locales de Guyane manipulées comme de l'UTC pour éviter tout décalage de fuseau
 const msOf=t=>Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10),+t.slice(11,13),+t.slice(14,16)||0);
 const hm=ms=>{const d=new Date(ms);return `${d.getUTCHours()}h${String(d.getUTCMinutes()).padStart(2,"0")}`};
@@ -235,6 +321,21 @@ const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
 const fmtH=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H}h${String(M).padStart(2,"0")}`:`${H}h`};
 const num=(v,d=1)=>v.toFixed(d).replace(".",",");
 const sg=v=>(v>=0?"+":"−")+num(Math.abs(v));
+const eur=v=>`${Math.round(v*100)/100} €`.replace(".",",");
+
+// ---- forfait, paiement, progression d'un élève
+const left=s=>s.pack>0?s.pack-(s.used||0):null;
+const due=s=>Math.max(0,(s.price||0)-(s.paid||0));
+const progOf=(s,dc)=>(s.prog&&s.prog[dc])||[];
+const nextStep=(s,dc)=>{const p=progOf(s,dc),i=STEPS[dc].findIndex((_,j)=>!p.includes(j));return i<0?null:{i,name:STEPS[dc][i]}};
+function stuTags(s,lvl){
+  const t=[],r=left(s),dc=disc(lvl||s.lvl);
+  if(r!=null)t.push(`<span class="tag ${r<=0?"end":""}">${r<=0?"forfait terminé":`${r} cours restant${r>1?"s":""} sur ${s.pack}`}</span>`);
+  if(due(s)>0)t.push(`<span class="tag due">doit ${eur(due(s))}</span>`);
+  const ns=nextStep(s,dc);
+  t.push(`<span class="tag">${ns?`étape ${ns.i+1}/${STEPS[dc].length} : ${esc(ns.name)}`:"progression terminée ✓"}</span>`);
+  return t.join(" ");
+}
 
 // ---- marée : interpolation, décalage réglable, pleines et basses mers précises
 function tideAt(ms){
@@ -281,7 +382,8 @@ async function load(){
     }
     st.updated=new Date().toISOString();save();
   }catch(e){
-    $("#alerts").innerHTML=`<div class="alert">Impossible de récupérer la météo (pas de connexion ?). Réessaie avec « Actualiser la météo ».</div>`;
+    const m=`<div class="alert">Impossible de récupérer la météo (pas de connexion ?). Réessaie avec « Actualiser la météo ».</div>`;
+    $("#alerts").innerHTML=m;if(!wx)$("#today").innerHTML=m;
   }
   $("#refresh").disabled=false;$("#refresh").textContent="Actualiser la météo";
   run();
@@ -320,17 +422,27 @@ const fmtDay=day=>{const d=new Date(day+"T12:00:00");return `${DL[d.getDay()]} $
 const halves=()=>[{k:"am",name:"Matin",a:st.set.start,b:st.set.mid},{k:"pm",name:"Après-midi",a:st.set.mid,b:st.set.end}];
 const overlap=(a,b)=>a.day===b.day&&a.start<b.start+dur(b.lvl)+st.set.gap&&b.start<a.start+dur(a.lvl)+st.set.gap;
 const nowLocal=()=>Date.now()-3*3600000; // heure de Guyane (UTC-3) au format « UTC »
+const clampStart=(h,lvl)=>Math.max(st.set.start,Math.min(h,st.set.end-dur(lvl)));
+const condTxt=c=>c.ok?`<span class="pl">Lieu : ${esc(c.place)}</span>Marée ${c.high?"haute":"basse"} ${c.trend} (${sg(c.tide??0)} m)<br>${c.w} nds (rafales ${c.g}) · ${card(c.d)}${c.wh!=null?` · vagues ${num(c.wh)} m`:""}<br>nuages ${c.cc} % · pluie ${num(c.rain)} mm`:"⚠ "+esc(c.why);
 
 function schedule(){
   plan=[];unplaced=[];if(!wx)return;
   const days=[...new Set(wx.map(x=>x.day))];
   const now=nowLocal(),todayStr=dayOf(now),todayH=new Date(now).getUTCHours();
   st.locked=st.locked.filter(l=>l.day>=todayStr&&st.prof[l.lvl]);
-  for(const l of st.locked){const c=slot(l.day,l.start,l.lvl);plan.push({...l,check:c,lock:true})}
+  st.blocked=st.blocked.filter(b=>b.day>=todayStr);
+  st.doneL=st.doneL.filter(d=>d.day>=todayStr);
+  st.locked.forEach((l,li)=>plan.push({...l,check:slot(l.day,l.start,l.lvl),lock:true,li}));
   const need=[];
-  st.students.forEach((s,i)=>{const done=st.locked.filter(l=>l.names.includes(s.name)).length;for(let k=done;k<s.n;k++)need.push(i)});
+  st.students.forEach((s,i)=>{
+    const r=left(s),want=r==null?s.n:Math.min(s.n,Math.max(0,r));
+    if(r!=null&&s.n>Math.max(0,r))unplaced.push({s,why:r<=0?`forfait terminé (${s.used}/${s.pack} cours) : à renouveler`:(r===1?"il ne reste qu'un cours sur son forfait":`il ne reste que ${r} cours sur son forfait`)});
+    const done=st.locked.filter(l=>l.names.includes(s.name)).length;
+    for(let k=done;k<want;k++)need.push(i);
+  });
+  const busy=(nm,day)=>st.blocked.some(b=>b.day===day&&b.name===nm)||st.doneL.some(d=>d.day===day&&(d.names.includes(nm)||d.abs.includes(nm)));
   const cands=i=>{const s=st.students[i],out=[];
-    for(const day of days){const a=s.av[dow(day)]||{};
+    for(const day of days){if(busy(s.name,day))continue;const a=s.av[dow(day)]||{};
       for(const hv of halves()){if(!a[hv.k])continue;
         for(let h=hv.a;h+dur(s.lvl)<=hv.b;h++){if(day===todayStr&&h<=todayH)continue;const c=slot(day,h,s.lvl);if(c.ok)out.push({day,start:h,lvl:s.lvl,c})}}}
     return out};
@@ -339,7 +451,7 @@ function schedule(){
     const s=st.students[i];let best=null,bs=-1e9;
     for(const o of c){
       if(plan.some(p=>p.day===o.day&&p.names.includes(s.name)))continue;
-      const same=plan.find(p=>p.day===o.day&&p.start===o.start&&p.lvl===s.lvl&&p.names.length<cap(s.lvl));
+      const same=plan.find(p=>!p.lock&&p.day===o.day&&p.start===o.start&&p.lvl===s.lvl&&p.names.length<cap(s.lvl));
       if(plan.some(p=>p!==same&&overlap(p,o)))continue;
       const sc=o.c.score+(same?0.5:0)-days.indexOf(o.day)*0.03;
       if(sc>bs){bs=sc;best={o,same}}
@@ -361,19 +473,21 @@ const skyWord=c=>c<25?"ciel dégagé":c<60?"nuageux":c<85?"très nuageux":"couve
 function halfBoard(day,hv){
   const n=hv.b-hv.a,rows=[];for(let h=hv.a;h<hv.b;h++)rows.push(wx.find(x=>x.day===day&&x.h===h)||{h});
   const S=st.set,ps=plan.filter(p=>p.day===day&&p.start>=hv.a&&p.start<hv.b);
-  const tideCell=r=>{const v=tideAt(msOf(day+"T00:00")+(r.h+.5)*3600000);if(v==null)return`<div class="td">–</div>`;const tr=tideTrend(msOf(day+"T00:00")+(r.h+.5)*3600000);return `<div class="td ${v>=S.tideRef?"h":"l"}" title="marée ${tr} ${sg(v)} m à ${r.h}h30"><b>${sg(v)}</b>${tr==="montante"?"↗":"↘"}</div>`};
+  const dh=r=>`data-dh="${day}|${r.h}"`;
+  const tideCell=r=>{const v=tideAt(msOf(day+"T00:00")+(r.h+.5)*3600000);if(v==null)return`<div class="td" ${dh(r)}>–</div>`;const tr=tideTrend(msOf(day+"T00:00")+(r.h+.5)*3600000);return `<div class="td ${v>=S.tideRef?"h":"l"}" ${dh(r)} title="marée ${tr} ${sg(v)} m à ${r.h}h30"><b>${sg(v)}</b>${tr==="montante"?"↗":"↘"}</div>`};
   return `<div><h4>${hv.name}</h4>
-    <div class="grid" style="--n:${n}"><span></span>${rows.map(r=>`<span class="hr">${r.h}h</span>`).join("")}</div>
-    <div class="grid" style="--n:${n}"><span class="lb">Vent<br>nds</span>${rows.map(r=>r.w==null?`<div class="cell">–</div>`:`<div class="cell ${cellClass(r)} ${r.src==="AROME"?"aro":""}" title="${r.src?r.src+" · ":""}${Math.round(r.w)} nds, rafales ${Math.round(r.g)}, ${card(r.d)}"><b>${Math.round(r.w)}</b><span class="ar" style="transform:rotate(${r.d+180}deg)">↑</span><span class="hide-s"> ${Math.round(r.g)}</span></div>`).join("")}</div>
-    <div class="grid" style="--n:${n}"><span class="lb">Ciel<br>pluie</span>${rows.map(r=>r.w==null?`<div class="sk">–</div>`:`<div class="sk" title="nuages ${r.cc??"?"} % (bas ${r.ccl??"?"} %), pluie ${r.r} mm/h${r.code>=95?", orage":""}${r.cape!=null?", CAPE "+r.cape+" J/kg":""}" style="--c:${(r.cc??0)/100}">${r.code>=95?`<span class="storm">orage</span>`:""}<span>${r.cc??"–"}%</span><span class="rn ${r.r>=S.rainMm?"hv":""}">${r.r>=0.1?num(r.r):"·"}</span></div>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span></span>${rows.map(r=>`<span class="hr" ${dh(r)}>${r.h}h</span>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Vent<br>nds</span>${rows.map(r=>r.w==null?`<div class="cell" ${dh(r)}>–</div>`:`<div class="cell ${cellClass(r)} ${r.src==="AROME"?"aro":""}" ${dh(r)} title="${r.src?r.src+" · ":""}${Math.round(r.w)} nds, rafales ${Math.round(r.g)}, ${card(r.d)}"><b>${Math.round(r.w)}</b><span class="ar" style="transform:rotate(${r.d+180}deg)">↑</span><span class="hide-s"> ${Math.round(r.g)}</span></div>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Ciel<br>pluie</span>${rows.map(r=>r.w==null?`<div class="sk" ${dh(r)}>–</div>`:`<div class="sk" ${dh(r)} title="nuages ${r.cc??"?"} % (bas ${r.ccl??"?"} %), pluie ${r.r} mm/h${r.code>=95?", orage":""}${r.cape!=null?", CAPE "+r.cape+" J/kg":""}" style="--c:${(r.cc??0)/100}">${r.code>=95?`<span class="storm">orage</span>`:""}<span>${r.cc??"–"}%</span><span class="rn ${r.r>=S.rainMm?"hv":""}">${r.r>=0.1?num(r.r):"·"}</span></div>`).join("")}</div>
     <div class="grid" style="--n:${n}"><span class="lb">Marée<br>m</span>${rows.map(tideCell).join("")}</div>
-    <div class="grid" style="--n:${n}"><span class="lb">Vagues<br>m · s</span>${rows.map(r=>r.wh==null?`<div class="wv">–</div>`:`<div class="wv" title="vagues ${num(r.wh)} m, période ${Math.round(r.wp)} s, de ${card(r.wd)} · houle ${r.sw==null?"?":num(r.sw)} m (MFWAM Météo-France)"><b>${num(r.wh)}</b>${Math.round(r.wp)}s</div>`).join("")}</div>
+    <div class="grid" style="--n:${n}"><span class="lb">Vagues<br>m · s</span>${rows.map(r=>r.wh==null?`<div class="wv" ${dh(r)}>–</div>`:`<div class="wv" ${dh(r)} title="vagues ${num(r.wh)} m, période ${Math.round(r.wp)} s, de ${card(r.wd)} · houle ${r.sw==null?"?":num(r.sw)} m (MFWAM Météo-France)"><b>${num(r.wh)}</b>${Math.round(r.wp)}s</div>`).join("")}</div>
     ${ps.length?`<div class="sess" style="--n:${n}">${ps.map(p=>{const k=plan.indexOf(p),sp=Math.min(n,Math.max(dur(p.lvl),3)),col=Math.min(p.start-hv.a,n-sp)+2,c=p.check;
-      return `<div class="les ${isPump(p.lvl)?"pump":""} ${c.ok?"":"warn"} ${p.lock?"lock":""}" style="grid-column:${col}/span ${sp}">
+      return `<div class="les ${isPump(p.lvl)?"pump":""} ${c.ok?"":"warn"} ${p.lock?"lock":""}" data-les="${k}" style="grid-column:${col}/span ${sp}">
+        <span class="grip" title="Glisser pour déplacer le cours" aria-hidden="true">⠿</span>
         <strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong>
-        ${esc(p.names.join(", "))}
-        ${c.ok?`<span class="pl">Lieu : ${esc(c.place)}</span>Marée ${c.high?"haute":"basse"} ${c.trend} (${sg(c.tide??0)} m)<br>${c.w} nds (rafales ${c.g}) · ${card(c.d)}${c.wh!=null?` · vagues ${num(c.wh)} m`:""}<br>nuages ${c.cc} % · pluie ${num(c.rain)} mm`:"⚠ "+esc(c.why)}
-        <div class="acts"><button class="sm" data-lock="${k}">${p.lock?"Déverrouiller":"Confirmer"}</button></div></div>`}).join("")}</div>`:`<p class="empty">Aucun cours ${hv.k==="am"?"le matin":"l'après-midi"}.</p>`}
+        ${esc(p.names.join(", "))}${p.lock?" · <b>fixé</b>":""}
+        ${condTxt(c)}
+        <div class="acts"><button class="sm" data-lock="${k}">${p.lock?"Libérer":"Fixer"}</button><button class="sm" data-edit="${k}">Modifier</button></div></div>`}).join("")}</div>`:`<p class="empty">Aucun cours ${hv.k==="am"?"le matin":"l'après-midi"}.</p>`}
   </div>`;
 }
 
@@ -383,7 +497,8 @@ function render(){
   if(!wx){return}
   const warn=plan.filter(p=>!p.check.ok);
   const aroMsg=!aro?"":aro.ok?(aro.n?`<div class="alert ok">AROME (run du ${esc(new Date(aro.run).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}, heure de l'appareil) utilisé jusqu'au ${esc(fmtDay(aro.last.slice(0,10)))} ${+aro.last.slice(11,13)}h, puis IFS-HRES. Les heures AROME ont un trait orange en haut.</div>`:`<div class="alert">La dernière prévision AROME publiée ne couvre plus les heures à venir : IFS-HRES est utilisé en attendant la suivante.</div>`):`<div class="alert">Prévision AROME pas encore disponible : IFS-HRES est utilisé en attendant.</div>`;
-  $("#alerts").innerHTML=aroMsg+(warn.length?`<div class="alert"><b>${warn.length} cours confirmé${warn.length>1?"s":""} n'${warn.length>1?"ont":"a"} plus les bonnes conditions</b> : ${warn.map(p=>esc(`${fmtDay(p.day)} ${fmtH(p.start)} (${p.check.why})`)).join(", ")}. Déverrouille-le pour le replacer automatiquement.</div>`:(plan.length?`<div class="alert ok">Tous les cours prévus ont les bonnes conditions d'après les dernières prévisions.</div>`:""));
+  $("#alerts").innerHTML=aroMsg+(warn.length?`<div class="alert"><b>${warn.length} cours fixé${warn.length>1?"s":""} n'${warn.length>1?"ont":"a"} pas les bonnes conditions</b> : ${warn.map(p=>esc(`${fmtDay(p.day)} ${fmtH(p.start)} (${p.check.why})`)).join(", ")}. Déplace-le, ou « Libérer » pour que l'appli le replace toute seule.</div>`:(plan.length?`<div class="alert ok">Tous les cours prévus ont les bonnes conditions d'après les dernières prévisions.</div>`:""))
+    +(unplaced.length?`<div class="alert info">${unplaced.length} élève${unplaced.length>1?"s":""} sans créneau : voir l'onglet Élèves.</div>`:"");
   const days=[...new Set(wx.map(x=>x.day))],ext=extrema();
   $("#board").innerHTML=days.map(day=>{
     const rows=wx.filter(x=>x.day===day&&x.h>=S.start&&x.h<S.end&&x.w!=null),ps=plan.filter(p=>p.day===day);
@@ -391,12 +506,14 @@ function render(){
     const wv=rows.filter(r=>r.wh!=null).map(r=>r.wh);
     const te=ext.filter(e=>dayOf(e.ms)===day);
     return `<div class="day">
-      <div class="dh"><h3>${esc(fmtDay(day))}</h3><span class="stat">${!rows.length?"pas de prévision de vent ce jour avec ce modèle":ps.length?ps.length+" cours":"aucun cours"}${ccM==null?"":` · ${skyWord(ccM)} (${ccM} %) · pluie ${rainT<0.1?"aucune":num(rainT)+" mm"} en journée${storm?" · orage possible":""}`}${wv.length?` · vagues ${num(Math.min(...wv))} à ${num(Math.max(...wv))} m`:""}</span></div>
+      <div class="dh"><h3>${esc(fmtDay(day))}</h3><span class="stat">${!rows.length?"pas de prévision de vent ce jour avec ce modèle":ps.length?ps.length+" cours":"aucun cours"}${ccM==null?"":` · ${skyWord(ccM)} (${ccM} %) · pluie ${rainT<0.1?"aucune":num(rainT)+" mm"} en journée${storm?" · orage possible":""}`}${wv.length?` · vagues ${num(Math.min(...wv))} à ${num(Math.max(...wv))} m`:""}</span><button class="sm" data-addday="${day}">+ cours ce jour</button></div>
       <div class="tides">${te.map(e=>`<span class="${e.hi?"pm":"bm"}">${e.hi?"Pleine mer":"Basse mer"} ${hm(e.ms)} (${sg(e.v)} m)</span>`).join("")}</div>
       <div class="halves">${halves().map(hv=>halfBoard(day,hv)).join("")}</div>
     </div>`}).join("");
   $("#unplaced").innerHTML=unplaced.length?`<h3>Pas de créneau trouvé</h3><ul class="unp">${unplaced.map(u=>`<li><b>${esc(u.s.name)}</b> (${esc(LEVELS[u.s.lvl])}) : ${esc(u.why)}</li>`).join("")}</ul>`:(plan.length?`<p class="stat">Tous les élèves ont un créneau.</p>`:"");
   renderMsgs();
+  renderToday();
+  filterStu();
 }
 
 // numéro au format international pour WhatsApp (Guyane par défaut)
@@ -414,6 +531,7 @@ function waNum(raw){
   }
   return n;
 }
+const waHref=m=>`https://wa.me/${waNum((stuBy(m.nm)||{}).tel)}?text=${encodeURIComponent(m.txt)}`;
 function renderMsgs(){
   const S=st.set,now=nowLocal(),today=dayOf(now);
   st.sent=Object.fromEntries(Object.entries(st.sent||{}).filter(([k])=>k.slice(0,10)>=today));
@@ -433,23 +551,87 @@ function renderMsgs(){
   });
   props.sort((a,b)=>a.start-b.start);confs.sort((a,b)=>a.send-b.send);
   msgList=[...props,...confs];
-  const msgCard=(m,i,when,hot)=>{const sent=!!st.sent[m.key],tel=waNum((st.students.find(x=>x.name===m.nm)||{}).tel);return `<div class="msg ${hot&&!sent?"now":""} ${sent?"sent":""}">
-      <div class="when"><span>${when} · ${esc(m.nm)}</span><span class="ctl"><a class="wa" data-wa="${i}" href="https://wa.me/${tel}?text=${encodeURIComponent(m.txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="sm" data-copy="${i}">Copier</button><button class="sm" data-sent="${i}">${sent?"Envoyé ✓":"Marquer envoyé"}</button></span></div>
+  const msgCard=(m,i,when,hot)=>{const sent=!!st.sent[m.key];return `<div class="msg ${hot&&!sent?"now":""} ${sent?"sent":""}">
+      <div class="when"><span>${when} · ${esc(m.nm)}</span><span class="ctl"><a class="wa" data-wa="${i}" href="${waHref(m)}" target="_blank" rel="noopener">WhatsApp</a><button class="sm" data-copy="${i}">Copier</button><button class="sm" data-sent="${i}">${sent?"Envoyé ✓":"Marquer envoyé"}</button></span></div>
       <p>${esc(m.txt)}</p></div>`};
   const lessonW=m=>`Cours ${quand(m.p.day)} à ${fmtH(m.p.start)}`;
   $("#msgs").innerHTML=!msgList.length?`<p class="stat">Aucun cours à venir pour l'instant.</p>`:
     `<h3 class="mh">1. Proposer le cours, à envoyer tout de suite</h3>${props.length?props.map((m,i)=>msgCard(m,i,lessonW(m),true)).join(""):`<p class="stat">Aucune proposition à envoyer.</p>`}
      <h3 class="mh">2. Confirmer ou annuler, ${S.notice} min avant le cours</h3>${confs.map((m,j)=>msgCard(m,props.length+j,m.send<=now?"À envoyer maintenant":`À envoyer ${dayOf(m.send)===today?"aujourd'hui":esc(fmtDay(dayOf(m.send)).toLowerCase())} à ${hm(m.send)}`,m.send-now<3600000)).join("")}`;
+  const todo=props.filter(m=>!st.sent[m.key]).length+confs.filter(m=>m.send<=now&&!st.sent[m.key]).length;
+  const b=document.querySelector('#tabs [data-tab="msg"] .bd');if(b){b.textContent=todo;b.hidden=!todo}
 }
 
+// ---- écran Aujourd'hui
+function renderToday(){
+  if(!wx)return;
+  const now=nowLocal(),today=dayOf(now),h=new Date(now).getUTCHours(),x=wx.find(y=>y.day===today&&y.h===h);
+  const te=extrema().filter(e=>dayOf(e.ms)===today);
+  const les=plan.filter(p=>p.day===today),done=st.doneL.filter(d=>d.day===today);
+  const days=[...new Set(wx.map(y=>y.day))],tom=days.find(d=>d>today),lesT=tom?plan.filter(p=>p.day===tom):[];
+  const idx=k=>msgList.findIndex(m=>m.key===k);
+  const urgent=msgList.map((m,i)=>({m,i})).filter(({m})=>m.send!=null&&m.send<=now+15*60000&&!st.sent[m.key]);
+  const propTodo=msgList.filter(m=>m.send==null&&!st.sent[m.key]).length;
+  const tcard=p=>{const k=plan.indexOf(p),c=p.check,end=msOf(p.day+"T00:00")+(p.start+dur(p.lvl))*3600000,started=msOf(p.day+"T00:00")+p.start*3600000<=now;
+    return `<div class="tcard ${c.ok?"":"warn"} ${isPump(p.lvl)?"pump":""}">
+      <div class="hd"><strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong><span class="tag ${p.lock?"okk":""}">${p.lock?"fixé":"proposé par l'appli"}</span>${end<=now?`<span class="tag">terminé</span>`:started?`<span class="tag okk">en cours</span>`:""}</div>
+      <div class="cond">${c.ok?`<b>${esc(c.place)}</b> · marée ${c.high?"haute":"basse"} ${c.trend} · ${c.w} nds (rafales ${c.g}) ${card(c.d)}${c.wh!=null?` · vagues ${num(c.wh)} m`:""} · pluie ${num(c.rain)} mm`:`<b style="color:var(--bad)">⚠ ${esc(c.why)}</b>`}</div>
+      ${p.names.map(nm=>{const s=stuBy(nm),i=idx(`${p.day}|${p.start}|${p.lvl}|${nm}|conf`),m=msgList[i];
+        return `<div class="tst"><label class="who"><input type="checkbox" data-pres="${k}" value="${esc(nm)}" checked aria-label="${esc(nm)} présent">${esc(nm)}</label>
+          ${s?stuTags(s,p.lvl):`<span class="tag">élève supprimé</span>`}
+          <span class="r">${m?`<a class="wa" data-wa="${i}" href="${waHref(m)}" target="_blank" rel="noopener">${st.sent[m.key]?"Renvoyé ✓":c.ok?"Confirmer":"Annuler"} sur WhatsApp</a>`:""}${s&&nextStep(s,disc(p.lvl))?`<button class="sm" data-stepok="${esc(nm)}" data-dc="${disc(p.lvl)}">Étape validée ✓</button>`:""}</span></div>`}).join("")}
+      <div class="ctl" style="margin-top:8px"><button class="pri sm" data-fait="${k}">Cours fait ✓</button><button class="sm" data-edit="${k}">Modifier</button></div>
+      <small class="note">« Cours fait » décompte un cours du forfait de chaque élève coché présent.</small>
+    </div>`};
+  $("#today").innerHTML=`<h2>Aujourd'hui, ${esc(fmtDay(today).toLowerCase())}</h2>
+    <div class="now-line">${x&&x.w!=null?`<span><b>Maintenant (${h}h)</b> : ${Math.round(x.w)} nds ${card(x.d)}, rafales ${Math.round(x.g)} · ${skyWord(x.cc??0)}${x.r>=0.1?` · pluie ${num(x.r)} mm/h`:""}</span>`:""}
+      <span class="tides" style="margin:0">${te.map(e=>`<span class="${e.hi?"pm":"bm"}">${e.hi?"Pleine mer":"Basse mer"} ${hm(e.ms)}</span>`).join("")}</span></div>
+    ${urgent.length?`<div class="alert info"><b>À envoyer maintenant</b><div class="ctl" style="margin-top:6px">${urgent.map(({m,i})=>`<a class="wa" data-wa="${i}" href="${waHref(m)}" target="_blank" rel="noopener">${m.p.check.ok?"Confirmer":"Annuler"} à ${esc(m.nm)} (${fmtH(m.p.start)})</a>`).join("")}</div></div>`:""}
+    ${propTodo?`<div class="alert info">${propTodo} proposition${propTodo>1?"s":""} de cours pas encore envoyée${propTodo>1?"s":""}. <button class="sm" data-go="msg">Voir les messages</button></div>`:""}
+    ${les.length?les.map(tcard).join(""):`<p class="stat">${done.length?"Plus d'autre cours prévu aujourd'hui.":"Aucun cours prévu aujourd'hui."}</p>`}
+    ${done.map(d=>`<div class="tcard done"><div class="hd"><strong>${fmtH(d.start)}–${fmtH(d.start+dur(d.lvl))} · ${esc(LEVELS[d.lvl])}</strong><span class="tag okk">fait ✓</span></div>
+      ${esc(d.names.join(", ")||"personne")}${d.abs.length?` · absent${d.abs.length>1?"s":""} : ${esc(d.abs.join(", "))}`:""}
+      <div class="ctl" style="margin-top:6px"><button class="sm" data-undo="${st.doneL.indexOf(d)}">Annuler « fait »</button></div></div>`).join("")}
+    <div class="ctl" style="margin:6px 0 20px"><button data-addday="${today}">+ Ajouter un cours aujourd'hui</button></div>
+    ${tom?`<h3 style="margin-bottom:8px">Demain, ${esc(fmtDay(tom).toLowerCase())}</h3>${lesT.length?`<ul class="unp">${lesT.map(p=>`<li><b>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))}</b> ${esc(LEVELS[p.lvl])} : ${esc(p.names.join(", "))}${p.check.ok?` · ${esc(p.check.place)}`:` · <b style="color:var(--bad)">⚠ ${esc(p.check.why)}</b>`}</li>`).join("")}</ul>`:`<p class="stat">Aucun cours prévu demain.</p>`}`:""}`;
+}
+
+// ---- liste des élèves
+const openDet=new Set();
+const sumTxt=s=>{const dc=disc(s.lvl),n=progOf(s,dc).length;return `${s.pack>0?`<span class="tag ${left(s)<=0?"end":""}">forfait ${s.used||0}/${s.pack} cours</span>`:`<span class="tag">pas de forfait</span>`} ${s.price>0?(due(s)>0?`<span class="tag due">doit ${eur(due(s))}</span>`:`<span class="tag okk">payé ✓</span>`):""} <span class="tag">progression ${n}/${STEPS[dc].length}</span> <span>Forfait, paiement, progression, notes</span>`};
 function renderStudents(){
-  $("#students").innerHTML=st.students.map((s,i)=>`<div class="stu">
+  $("#students").innerHTML=st.students.map((s,i)=>{const dc=disc(s.lvl),pr=progOf(s,dc);return `<div class="stu" data-row="${i}">
     <input class="nm" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nom">
     <input class="tel" type="tel" inputmode="tel" data-i="${i}" data-k="tel" value="${esc(s.tel||"")}" placeholder="Téléphone (0694 12 34 56)" aria-label="Téléphone de ${esc(s.name)}">
     <select data-i="${i}" data-k="lvl" aria-label="Activité">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
-    <select data-i="${i}" data-k="n" aria-label="Nombre de cours">${[1,2,3,4,5].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours</option>`).join("")}</select>
+    <select data-i="${i}" data-k="n" aria-label="Cours à placer cette semaine">${[0,1,2,3,4,5,6,7].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours à placer</option>`).join("")}</select>
     <div class="av"><span></span>${[1,2,3,4,5,6,0].map(d=>`<span class="dn">${DN[d]}</span>`).join("")}${["am","pm"].map(h=>`<span class="hl">${h==="am"?"matin":"aprèm"}</span>${[1,2,3,4,5,6,0].map(d=>`<label title="${DL[d]} ${h==="am"?"matin":"après-midi"}"><input type="checkbox" data-i="${i}" data-av="${d}-${h}" ${s.av[d]?.[h]?"checked":""} aria-label="${esc(s.name)} disponible ${DL[d]} ${h==="am"?"matin":"après-midi"}"></label>`).join("")}`).join("")}</div>
-    <button class="sm del" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button></div>`).join("");
+    <details class="det" data-det="${esc(s.name)}" ${openDet.has(s.name)?"open":""}><summary class="sum">${sumTxt(s)}</summary><div class="in">
+      <div class="fin">
+        <label>Cours achetés<input type="number" min="0" inputmode="numeric" data-i="${i}" data-k="pack" value="${s.pack||0}"></label>
+        <label>Cours faits<input type="number" min="0" inputmode="numeric" data-i="${i}" data-k="used" value="${s.used||0}"></label>
+        <label>Prix du forfait (€)<input type="number" min="0" step="any" inputmode="decimal" data-i="${i}" data-k="price" value="${s.price||0}"></label>
+        <label>Déjà payé (€)<input type="number" min="0" step="any" inputmode="decimal" data-i="${i}" data-k="paid" value="${s.paid||0}"></label>
+      </div>
+      <div class="ctl"><button class="sm" data-paidall="${i}">Tout est payé</button><button class="sm" data-renew="${i}">Nouveau forfait</button></div>
+      <h4 style="margin-top:12px">Progression ${DISC[dc]}</h4>
+      <ul class="steps">${STEPS[dc].map((nm,j)=>`<li><label><input type="checkbox" data-i="${i}" data-step="${j}" ${pr.includes(j)?"checked":""}>${j+1}. ${esc(nm)}</label></li>`).join("")}</ul>
+      <label class="lab">Notes (matériel, taille d'aile, points à travailler…)<textarea data-i="${i}" data-k="notes" rows="3">${esc(s.notes||"")}</textarea></label>
+      ${(s.hist||[]).length?`<p class="stat" style="margin:8px 0 0">Derniers cours : ${s.hist.slice(-6).reverse().map(h=>esc(`${fmtDay(h.day).toLowerCase()} (${LEVELS[h.lvl]||h.lvl})`)).join(", ")}</p>`:""}
+    </div></details>
+    <button class="sm del" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button></div>`}).join("");
+  filterStu();
+}
+function filterStu(){
+  const q=norm($("#q").value).trim(),qd=q.replace(/\D/g,""),f=$("#qf").value;let n=0;
+  document.querySelectorAll("#students .stu").forEach(r=>{
+    const s=st.students[+r.dataset.row];if(!s)return;
+    const okq=!q||norm(s.name).includes(q)||norm(LEVELS[s.lvl]).includes(q)||(qd.length>=2&&String(s.tel||"").replace(/\D/g,"").includes(qd));
+    const okf=f==="all"||f===disc(s.lvl)||(f==="due"&&due(s)>0)||(f==="end"&&s.pack>0&&left(s)<=0)||(f==="none"&&unplaced.some(u=>u.s===s));
+    r.hidden=!(okq&&okf);if(!r.hidden)n++;
+  });
+  const tot=st.students.reduce((a,s)=>a+due(s),0),fin=st.students.filter(s=>s.pack>0&&left(s)<=0).length;
+  $("#qn").textContent=`${n===st.students.length?`${n} élève${n>1?"s":""}`:`${n} sur ${st.students.length} élèves`}${tot>0?` · à encaisser : ${eur(tot)}`:""}${fin?` · ${fin} forfait${fin>1?"s":""} terminé${fin>1?"s":""}`:""}`;
 }
 function renderSettings(){
   $("#model").innerHTML=Object.entries(MODELS).map(([k,v])=>`<option value="${k}" ${k===st.set.model?"selected":""}>${v}</option>`).join("");
@@ -461,29 +643,199 @@ function renderSettings(){
 }
 function run(){schedule();render()}
 
+// ---- cours ajoutés, déplacés, retirés à la main
+function fixLesson(p,patch){
+  const e={day:p.day,start:p.start,lvl:p.lvl,names:[...p.names],...patch};
+  if(p.lock)st.locked[p.li]=e;else st.locked.push(e);
+}
+function moveLesson(k,day,h){const p=plan[k];if(!p)return;fixLesson(p,{day,start:clampStart(h,p.lvl)});save();run()}
+function lockPlan(p){if(p&&!p.lock)st.locked.push({day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]})}
+
+let ed=null;
+function openEd(k,day){
+  if(!wx)return;
+  const days=[...new Set(wx.map(x=>x.day))],today=dayOf(nowLocal());
+  if(k!=null){const p=plan[k];ed={k,day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]}}
+  else ed={k:null,day:day||days.find(d=>d>=today)||days[0],start:st.set.start,lvl:"kite-deb",names:[]};
+  ed.days=days;ed.ret=document.activeElement;
+  drawEd();$("#ovl").hidden=false;$("#edBox select").focus();
+}
+function drawEd(){
+  const S=st.set,hours=[];for(let h=S.start;h<S.end;h++)hours.push(h);
+  const list=[...st.students].sort((a,b)=>(disc(b.lvl)===disc(ed.lvl))-(disc(a.lvl)===disc(ed.lvl))||a.name.localeCompare(b.name,"fr"));
+  $("#edBox").innerHTML=`<h3 id="edT">${ed.k==null?"Ajouter un cours":"Modifier le cours"}</h3>
+    <div class="row">
+      <label class="lab">Jour<select data-ed="day">${ed.days.map(d=>`<option value="${d}" ${d===ed.day?"selected":""}>${esc(fmtDay(d))}</option>`).join("")}</select></label>
+      <label class="lab">Début<select data-ed="start">${hours.map(h=>`<option value="${h}" ${h===ed.start?"selected":""}>${h}h</option>`).join("")}</select></label>
+      <label class="lab">Activité<select data-ed="lvl">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===ed.lvl?"selected":""}>${v}</option>`).join("")}</select></label>
+    </div>
+    <div id="edChk"></div>
+    <label class="lab">Élèves<input type="search" id="edQ" placeholder="Rechercher un élève" autocomplete="off"></label>
+    <div class="pick" id="edPick">${list.map(s=>`<label data-n="${esc(norm(s.name))}"><input type="checkbox" data-edn="${esc(s.name)}" aria-label="${esc(s.name)}, ${esc(LEVELS[s.lvl])}" ${ed.names.includes(s.name)?"checked":""}>${esc(s.name)}<small>${esc(LEVELS[s.lvl])}</small></label>`).join("")||`<p class="stat" style="padding:8px 12px">Aucun élève : ajoute-les dans l'onglet Élèves.</p>`}</div>
+    <p class="stat" id="edMsg" role="alert"></p>
+    <div class="foot"><button class="pri" data-edsave>Enregistrer</button>${ed.k!=null?`<button data-eddel>Retirer ce cours</button>`:""}<span class="sp"></span><button data-edx>Fermer</button></div>
+    ${ed.k!=null?`<small class="note">Un cours modifié est fixé : l'appli ne le déplace plus. « Retirer ce cours » : ces élèves ne seront pas replacés automatiquement ce jour-là.</small>`:`<small class="note">Le cours est fixé : l'appli ne le déplace plus et le compte dans les cours à placer des élèves.</small>`}`;
+  edCheck();
+}
+function edCheck(){
+  const S=st.set,s=clampStart(ed.start,ed.lvl);
+  const over=ed.start!==s?`<br>Le cours dépasse la fin de journée (${S.end}h) : il commencera à ${fmtH(s)}.`:"";
+  const c=slot(ed.day,s,ed.lvl);
+  const capW=ed.names.length>cap(ed.lvl)?`<br>⚠ ${ed.names.length} élèves pour ${cap(ed.lvl)} maximum réglés pour cette activité.`:"";
+  $("#edChk").innerHTML=`<div class="chk alert ${c.ok?"ok":""}">${fmtH(s)}–${fmtH(s+dur(ed.lvl))} · ${c.ok?`Bonnes conditions · ${esc(c.place)} · ${c.w} nds (rafales ${c.g}) · marée ${c.high?"haute":"basse"}`:`⚠ ${esc(c.why)} (tu peux quand même l'enregistrer)`}${over}${capW}</div>`;
+}
+function closeEd(){$("#ovl").hidden=true;const r=ed&&ed.ret;ed=null;if(r&&r.isConnected)r.focus()}
+function saveEd(){
+  if(!ed.names.length){$("#edMsg").textContent="Choisis au moins un élève.";return}
+  const e={day:ed.day,start:clampStart(ed.start,ed.lvl),lvl:ed.lvl,names:[...ed.names]};
+  if(ed.k!=null)fixLesson(plan[ed.k],e);else st.locked.push(e);
+  closeEd();save();run();
+}
+function delEd(){
+  const p=plan[ed.k];
+  if(p.lock)st.locked.splice(p.li,1);
+  p.names.forEach(n=>st.blocked.push({day:p.day,name:n}));
+  closeEd();save();run();
+}
+
+// ---- cours fait / annuler
+function fait(k){
+  const p=plan[k];if(!p)return;
+  const pres=[...document.querySelectorAll(`[data-pres="${k}"]`)].filter(c=>c.checked).map(c=>c.value);
+  if(!pres.length&&!confirm("Personne n'est coché présent. Valider quand même le cours ?"))return;
+  pres.forEach(nm=>{const s=stuBy(nm);if(!s)return;s.used=(s.used||0)+1;s.n=Math.max(0,(s.n||0)-1);s.hist=[...(s.hist||[]),{day:p.day,lvl:p.lvl}].slice(-60)});
+  if(p.lock)st.locked.splice(p.li,1);
+  st.doneL.push({day:p.day,start:p.start,lvl:p.lvl,names:pres,abs:p.names.filter(n=>!pres.includes(n))});
+  save();renderStudents();run();
+}
+function undo(i){
+  const d=st.doneL[i];if(!d)return;
+  d.names.forEach(nm=>{const s=stuBy(nm);if(!s)return;s.used=Math.max(0,(s.used||0)-1);s.n=(s.n||0)+1;
+    const j=(s.hist||[]).map(h=>h.day+h.lvl).lastIndexOf(d.day+d.lvl);if(j>=0)s.hist.splice(j,1)});
+  st.locked.push({day:d.day,start:d.start,lvl:d.lvl,names:[...d.names,...d.abs]});
+  st.doneL.splice(i,1);save();renderStudents();run();
+}
+
+// ---- glisser-déposer des cours (souris, ou poignée ⠿ au doigt)
+let drag=null;
+document.addEventListener("pointerdown",e=>{
+  const el=e.target.closest(".les[data-les]");if(!el||e.button>0)return;
+  if(e.target.closest("button,a"))return;
+  const grip=e.target.closest(".grip");
+  if(e.pointerType!=="mouse"&&!grip)return;
+  if(e.pointerType==="mouse")e.preventDefault();
+  drag={k:+el.dataset.les,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,el,on:false,dh:null};
+});
+document.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  drag.lx=e.clientX;drag.ly=e.clientY;
+  if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;dragStart()}
+  e.preventDefault();dragOver();
+},{passive:false});
+document.addEventListener("pointerup",()=>dragEnd(true));
+document.addEventListener("pointercancel",()=>dragEnd(false));
+function dragStart(){
+  const p=plan[drag.k];if(!p){drag=null;return}
+  drag.on=true;document.body.classList.add("dragging");drag.el.style.opacity=".35";
+  const g=document.createElement("div");g.className=`les ghost ${isPump(p.lvl)?"pump":""}`;
+  g.innerHTML=`<strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong>${esc(p.names.join(", "))}<span class="gt"></span>`;
+  document.body.append(g);drag.g=g;
+  const loop=()=>{if(!drag||!drag.on)return;const y=drag.ly,m=80;
+    if(y<m)scrollBy(0,-Math.ceil((m-y)/3));else if(y>innerHeight-m)scrollBy(0,Math.ceil((y-innerHeight+m)/3));
+    dragOver();requestAnimationFrame(loop)};
+  requestAnimationFrame(loop);
+}
+function dragOver(){
+  const {lx:x,ly:y,g}=drag;g.style.left=x+"px";g.style.top=y+"px";
+  const t=document.elementFromPoint(x,y),c=t&&t.closest("[data-dh]"),dh=c?c.dataset.dh:null;
+  if(dh===drag.dh)return;drag.dh=dh;
+  document.querySelectorAll(".drop").forEach(e=>e.classList.remove("drop"));
+  const gt=g.querySelector(".gt");
+  if(!dh){gt.textContent="Lâche sur une heure du planning";return}
+  document.querySelectorAll(`[data-dh="${dh}"]`).forEach(e=>e.classList.add("drop"));
+  const [day,h]=dh.split("|"),p=plan[drag.k],s=clampStart(+h,p.lvl),c2=slot(day,s,p.lvl);
+  gt.textContent=`→ ${fmtDay(day)} ${fmtH(s)}–${fmtH(s+dur(p.lvl))} · ${c2.ok?"conditions OK":"⚠ "+c2.why}`;
+}
+function dragEnd(drop){
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.on)return;
+  document.body.classList.remove("dragging");d.el.style.opacity="";d.g.remove();
+  document.querySelectorAll(".drop").forEach(e=>e.classList.remove("drop"));
+  if(drop&&d.dh){const [day,h]=d.dh.split("|");moveLesson(d.k,day,+h)}
+}
+
+// ---- onglets
+const TABS=[["today","Aujourd'hui"],["week","Planning"],["stu","Élèves"],["msg","Messages"],["set","Réglages"]];
+$("#tabs").innerHTML=TABS.map(([k,v])=>`<button data-tab="${k}" aria-selected="false">${v}${k==="msg"?`<span class="bd" hidden></span>`:""}</button>`).join("");
+function showTab(t,scroll){
+  if(!TABS.some(x=>x[0]===t))t="today";
+  document.querySelectorAll("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==t);
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  try{localStorage.setItem("kiteplan.tab",t)}catch(e){}
+  if(scroll)scrollTo(0,0);
+}
+
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;
   if(t.id==="spot"){st.spot=t.value;save();load();return}
   if(t.id==="model"){st.set.model=t.value;save();load();return}
-  if(d.av){const [dd,h]=d.av.split("-"),s=st.students[d.i];s.av[dd]={...(s.av[dd]||{}),[h]:t.checked}}
-  else if(d.k){const s=st.students[d.i];s[d.k]=d.k==="name"||d.k==="lvl"||d.k==="tel"?t.value.trim():+t.value}
+  if(t.id==="qf"){filterStu();return}
+  if(d.ed){ed[d.ed]=d.ed==="lvl"||d.ed==="day"?t.value:+t.value;if(d.ed==="lvl")drawEd();else edCheck();return}
+  if(d.edn!=null){ed.names=t.checked?[...ed.names,d.edn]:ed.names.filter(n=>n!==d.edn);edCheck();return}
+  if(d.pres!=null)return;
+  const s=d.i!=null?st.students[+d.i]:null;
+  if(d.av){const [dd,h]=d.av.split("-");s.av[dd]={...(s.av[dd]||{}),[h]:t.checked}}
+  else if(d.step!=null){const dc=disc(s.lvl),j=+d.step,p=progOf(s,dc).filter(x=>x!==j);if(t.checked)p.push(j);s.prog={...(s.prog||{}),[dc]:p.sort((a,b)=>a-b)}}
+  else if(d.k){
+    const v=["name","lvl","tel","notes"].includes(d.k)?t.value.trim():Math.max(0,+t.value||0);
+    if(d.k==="name"){const old=s.name;if(!v){t.value=old;return}
+      st.locked.forEach(l=>l.names=l.names.map(n=>n===old?v:n));st.blocked.forEach(b=>{if(b.name===old)b.name=v});
+      if(openDet.has(old)){openDet.delete(old);openDet.add(v)}t.closest(".stu").querySelector(".det").dataset.det=v}
+    s[d.k]=v;
+    if(d.k==="lvl"){save();renderStudents();run();return}
+  }
   else if(d.p){st.prof[d.p][d.f]=+t.value}
   else if(d.s){st.set[d.s]=+t.value;if(d.s==="days"||d.s==="corr"){st.set.days=Math.min(7,Math.max(1,st.set.days));save();load();return}}
   else return;
+  if(s){const row=t.closest(".stu"),sm=row&&row.querySelector(".sum");if(sm)sm.innerHTML=sumTxt(s)}
   save();run();
 });
+document.addEventListener("input",e=>{
+  if(e.target.id==="q")filterStu();
+  if(e.target.id==="edQ"){const q=norm(e.target.value).trim();document.querySelectorAll("#edPick label").forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))}
+});
+document.addEventListener("toggle",e=>{const t=e.target;if(t.classList&&t.classList.contains("det")){if(t.open)openDet.add(t.dataset.det);else openDet.delete(t.dataset.det)}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ovl").hidden)closeEd()});
+$("#ovl").addEventListener("click",e=>{if(e.target.id==="ovl")closeEd()});
 document.addEventListener("click",async e=>{
-  const a=e.target.closest("a[data-wa]");if(a){const k=msgList[+a.dataset.wa].key;st.sent=st.sent||{};st.sent[k]=1;save();setTimeout(renderMsgs,300);return}
+  const a=e.target.closest("a[data-wa]");
+  if(a){const m=msgList[+a.dataset.wa];if(m){st.sent[m.key]=1;if(m.send==null)lockPlan(m.p);save();setTimeout(run,300)}return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
-  if(d.del!=null){st.students.splice(+d.del,1);save();renderStudents();run()}
-  else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked=st.locked.filter(l=>!(l.day===p.day&&l.start===p.start&&l.lvl===p.lvl));else st.locked.push({day:p.day,start:p.start,lvl:p.lvl,names:[...p.names]});save();run()}
-  else if(d.sent!=null){const k=msgList[+d.sent].key;st.sent=st.sent||{};if(st.sent[k])delete st.sent[k];else st.sent[k]=1;save();renderMsgs()}
+  if(d.tab){showTab(d.tab,true);return}
+  if(d.go){showTab(d.go,true);return}
+  if(d.edsave!=null){saveEd();return}
+  if(d.eddel!=null){delEd();return}
+  if(d.edx!=null){closeEd();return}
+  if(d.del!=null){const s=st.students[+d.del];if(!confirm(`Supprimer ${s.name} et toute sa fiche (forfait, paiements, progression) ?`))return;st.students.splice(+d.del,1);save();renderStudents();run()}
+  else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked.splice(p.li,1);else lockPlan(p);save();run()}
+  else if(d.edit!=null)openEd(+d.edit);
+  else if(d.addday!=null)openEd(null,d.addday);
+  else if(d.fait!=null)fait(+d.fait);
+  else if(d.undo!=null)undo(+d.undo);
+  else if(d.stepok!=null){const s=stuBy(d.stepok),ns=s&&nextStep(s,d.dc);if(!ns)return;s.prog={...(s.prog||{}),[d.dc]:[...progOf(s,d.dc),ns.i].sort((a,b)=>a-b)};save();renderStudents();renderToday()}
+  else if(d.paidall!=null){const s=st.students[+d.paidall];s.paid=s.price||0;save();renderStudents();run()}
+  else if(d.renew!=null){const s=st.students[+d.renew],nb=prompt(`Nouveau forfait pour ${s.name} : combien de cours ?`,s.pack||5);if(nb==null)return;const pr=prompt("Prix du forfait (€) ?",s.price||0);if(pr==null)return;
+    s.pack=Math.max(0,+nb||0);s.used=0;s.price=Math.max(0,+String(pr).replace(",",".")||0);s.paid=0;openDet.add(s.name);save();renderStudents();run()}
+  else if(d.sent!=null){const m=msgList[+d.sent];if(st.sent[m.key])delete st.sent[m.key];else{st.sent[m.key]=1;if(m.send==null)lockPlan(m.p)}save();run()}
   else if(d.copy!=null){try{await navigator.clipboard.writeText(msgList[+d.copy].txt);t.textContent="Copié !"}catch(err){t.textContent="Sélectionne le texte"}setTimeout(()=>{t.textContent="Copier"},2000)}
 });
 $("#refresh").onclick=load;
 $("#replan").onclick=run;
-$("#addStu").onclick=()=>{st.students.push(migrateStu({name:"Nouvel élève",lvl:"kite-deb",n:1}));save();renderStudents();run()};
-$("#reset").onclick=()=>{st=clone(DEF);st.students=st.students.map(migrateStu);save();renderSettings();renderStudents();load()};
+$("#addLes").onclick=()=>openEd(null);
+$("#addStu").onclick=()=>{let nm="Nouvel élève",k=2;while(stuBy(nm))nm=`Nouvel élève ${k++}`;st.students.unshift(migrateStu({name:nm,lvl:"kite-deb",n:1}));$("#q").value="";$("#qf").value="all";save();renderStudents();run();const f=$("#students .nm");f.focus();f.select()};
+$("#reset").onclick=()=>{if(!confirm("Effacer TOUS tes élèves, forfaits et réglages, et remettre les exemples ? C'est définitif."))return;st=clone(DEF);st.students=st.students.map(migrateStu);st.blocked=[];st.doneL=[];st.sent={};save();renderSettings();renderStudents();load()};
+let tab0="today";try{tab0=localStorage.getItem("kiteplan.tab")||"today"}catch(e){}
+showTab(tab0);
 renderSettings();renderStudents();render();load();
 }
 </script>
