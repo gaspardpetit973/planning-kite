@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Planniglisse</title>
-<meta name="apple-mobile-web-app-title" content="Planniglisse">
-<meta name="application-name" content="Planniglisse">
+<title>Planni~gliss’</title>
+<meta name="apple-mobile-web-app-title" content="Planni~gliss’">
+<meta name="application-name" content="Planni~gliss’">
 <meta name="theme-color" content="#0a4a6e">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=6">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=6">
@@ -27,7 +27,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}h4{font-size:18px;color:var(--mut);margin-bottom:4px}
+h1{font-size:clamp(32px,5vw,48px)}h1 .wave{width:.8em;height:.4em;margin:0 .06em;vertical-align:.12em}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}h4{font-size:18px;color:var(--mut);margin-bottom:4px}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .top{background:#0a4a6e;background:var(--sea);color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
 .top p{margin:4px 0 0;color:#cfe6f2}
@@ -165,7 +165,7 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
 <body>
 <header class="band top">
   <div>
-    <h1>Planniglisse</h1>
+    <h1 aria-label="Planni-gliss’">Planni<svg class="wave" viewBox="0 0 40 16" aria-hidden="true"><path d="M3 9 C9 1 13 1 20 8 S31 15 37 7" fill="none" stroke="var(--kite)" stroke-width="4.5" stroke-linecap="round"/></svg>gliss’</h1>
     <p id="sub">Les cours se placent tout seuls sur les créneaux où le vent et la marée sont bons.</p>
   </div>
   <div class="ctl">
@@ -872,14 +872,14 @@ $("#bkSave").onclick=async()=>{
   const name=`planniglisse-sauvegarde-${day}.json`,txt=JSON.stringify({app:"planniglisse",v:1,date:d.toISOString(),data:st});
   const f=new File([txt],name,{type:"application/json"}),n=st.students.length;
   const ok=()=>{$("#bkMsg").textContent=`Sauvegarde prête : ${n} élève${n>1?"s":""}, fichier « ${name} ».`};
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Sauvegarde Planniglisse"});ok();return}catch(e){if(e.name==="AbortError")return}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Sauvegarde Planni-gliss’"});ok();return}catch(e){if(e.name==="AbortError")return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok()};
 $("#bkLoad").onclick=()=>$("#bkFile").click();
 $("#bkFile").onchange=async e=>{
   const file=e.target.files[0];e.target.value="";if(!file)return;
   let o;try{o=JSON.parse(await file.text())}catch(x){}
   const d=o&&(o.data||o);
-  if(!d||!d.prof||!Array.isArray(d.students)){$("#bkMsg").textContent="Ce fichier n'est pas une sauvegarde Planniglisse.";return}
+  if(!d||!d.prof||!Array.isArray(d.students)){$("#bkMsg").textContent="Ce fichier n'est pas une sauvegarde Planni-gliss’.";return}
   const n=d.students.length,when=o.date?` du ${new Date(o.date).toLocaleDateString("fr-FR")}`:"";
   if(!confirm(`Remplacer les données actuelles par la sauvegarde${when} (${n} élève${n>1?"s":""}) ?`))return;
   try{localStorage.setItem("kiteplan",JSON.stringify(d))}catch(x){$("#bkMsg").textContent="Impossible d'enregistrer la sauvegarde sur cet appareil.";return}
