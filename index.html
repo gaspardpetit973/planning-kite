@@ -80,7 +80,14 @@ button:hover{border-color:var(--kite)}button:focus-visible,input:focus-visible,s
 .les strong{font-family:"Barlow Condensed";font-size:20px;display:block;padding-right:34px}
 .les .pl{display:block;font-weight:600;margin:2px 0;color:#ffe2cf}
 .les .whos{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
-.les .who{min-height:34px;padding:2px 10px;border-radius:17px;font-size:14px;font-weight:500}
+.les .who{display:inline-flex;border-radius:17px;background:#ffffff22;border:1px solid #ffffff55;overflow:hidden}
+.les .who button{min-height:34px;padding:2px 10px;border:0;border-radius:0;background:none;font-size:14px;font-weight:500}
+.les .who button+button{border-left:1px solid #ffffff55;padding:2px 9px}
+.les .who.wait{background:#f4d35e33;border-color:#f4d35e}
+.les .who.ok{background:#1f9d55;border-color:#c9f0d8}.les .who.ok button:first-child{font-weight:700}
+.les .cf{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:10px;background:#ffffff22;margin-right:4px}
+.les .cf.all{background:#1f9d55}
+.tag.wait{background:#fbefc4;color:#5a4500}.tag.okc{background:#1f9d55;color:#fff}
 .unav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
 .les .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .les button{background:#ffffff22;color:#fff;border-color:#ffffff55}
@@ -185,7 +192,7 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
   <div id="alerts"></div>
   <div class="ctl" style="margin-bottom:12px">
     <button id="addLes" class="pri">+ Ajouter un cours</button>
-    <span class="stat">Pour déplacer un cours, fais-le glisser avec la poignée ⠿ (ou la souris) sur une autre heure ou un autre jour. Il devient alors un cours fixé. Un élève ne peut pas venir : touche ✕ sur son nom. « Retirer » enlève tout le cours.</span>
+    <span class="stat">Pour déplacer un cours, fais-le glisser avec la poignée ⠿ (ou la souris) sur une autre heure ou un autre jour. Il devient alors un cours fixé. Quand un élève répond oui, touche son nom : il passe en ✅ (⏳ = message envoyé, pas encore de réponse). Un élève ne peut pas venir : touche ✕ à côté de son nom. « Retirer » enlève tout le cours.</span>
   </div>
   <div class="legend">
     <span><i style="background:var(--go2)"></i>Bon pour débutants</span>
@@ -304,7 +311,7 @@ if(!st||!st.prof)st=clone(DEF);
   for(const k of Object.keys(DEF.prof))st.prof[k]={...DEF.prof[k],...(st.prof[k]||{}),...(k!=="pump"&&old.dur&&!(st.prof[k]||{}).dur?{dur:old.dur,cap:old.cap||3}:{})};
   st.students=(st.students||[]).map(migrateStu);
   delete st.set.dur;delete st.set.cap;delete st.set.tideMin;
-  st.locked=st.locked||[];st.blocked=st.blocked||[];st.doneL=st.doneL||[];st.sent=st.sent||{};
+  st.locked=st.locked||[];st.blocked=st.blocked||[];st.doneL=st.doneL||[];st.sent=st.sent||{};st.conf=st.conf||{};
   if(!MODELS[st.set.model])st.set.model="best_match";
 }
 function migrateStu(s){
@@ -498,7 +505,7 @@ function halfBoard(day,hv){
       return `<div class="les ${isPump(p.lvl)?"pump":""} ${c.ok?"":"warn"} ${p.lock?"lock":""}" data-les="${k}" style="grid-column:${col}/span ${sp}">
         <span class="grip" title="Glisser pour déplacer le cours" aria-hidden="true">⠿</span>
         <strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong>
-        <span class="whos">${p.names.map(nm=>`<button class="who" data-out="${k}" data-nm="${esc(nm)}" title="${esc(nm)} ne peut pas venir" aria-label="${esc(nm)} ne peut pas venir : la retirer de ce cours">${esc(nm)} ✕</button>`).join("")}</span>${p.lock?"<b>fixé</b>":""}
+        <span class="whos">${p.names.map(nm=>{const cs=cState(p,nm);return `<span class="who ${cs}"><button data-conf="${k}" data-nm="${esc(nm)}" title="${cs==="ok"?"Confirmé : toucher pour annuler":"Toucher quand l'élève a confirmé"}" aria-label="${esc(nm)} : ${cs==="ok"?"confirmé":cs==="wait"?"en attente de réponse":"pas encore contacté"}">${cs==="ok"?"✅ ":cs==="wait"?"⏳ ":""}${esc(nm)}</button><button data-out="${k}" data-nm="${esc(nm)}" title="${esc(nm)} ne peut pas venir" aria-label="${esc(nm)} ne peut pas venir : la retirer de ce cours">✕</button></span>`}).join("")}</span>${cCount(p)}${p.lock?"<b>fixé</b>":""}
         ${condTxt(c)}
         <div class="acts"><button class="sm" data-lock="${k}">${p.lock?"Libérer":"Fixer"}</button><button class="sm" data-edit="${k}">Modifier</button><button class="sm" data-rm="${k}">Retirer</button></div></div>`}).join("")}</div>`:`<p class="empty">Aucun cours ${hv.k==="am"?"le matin":"l'après-midi"}.</p>`}
   </div>`;
@@ -544,10 +551,19 @@ function waNum(raw){
   }
   return n;
 }
+// confirmation de chaque élève : "" (rien envoyé), "wait" (message envoyé, pas de réponse), "ok" (a confirmé)
+const cKey=(p,nm)=>`${p.day}|${p.start}|${p.lvl}|${nm}`;
+const cState=(p,nm)=>{const b=cKey(p,nm);return st.conf[b]?"ok":(st.sent[b+"|prop"]||st.sent[b+"|conf"])?"wait":""};
+const cCount=p=>{const n=p.names.filter(nm=>cState(p,nm)==="ok").length;if(!p.names.length)return"";
+  return n===p.names.length?`<span class="cf all">✅ Tous confirmés</span>`:`<span class="cf">${n}/${p.names.length} confirmé${n>1?"s":""}</span>`};
+function toggleConf(k,nm){const p=plan[k];if(!p)return;const b=cKey(p,nm);
+  if(st.conf[b])delete st.conf[b];else{st.conf[b]=1;lockPlan(p)}
+  save();run()}
 const waHref=m=>`https://wa.me/${waNum((stuBy(m.nm)||{}).tel)}?text=${encodeURIComponent(m.txt)}`;
 function renderMsgs(){
   const S=st.set,now=nowLocal(),today=dayOf(now);
   st.sent=Object.fromEntries(Object.entries(st.sent||{}).filter(([k])=>k.slice(0,10)>=today));
+  st.conf=Object.fromEntries(Object.entries(st.conf||{}).filter(([k])=>k.slice(0,10)>=today));
   const lieu=c=>spot().places?"au "+c.place.charAt(0).toLowerCase()+c.place.slice(1):"à "+c.place;
   const quand=day=>day===today?"aujourd'hui":"le "+fmtDay(day).toLowerCase();
   const props=[],confs=[];
@@ -587,12 +603,12 @@ function renderToday(){
   const propTodo=msgList.filter(m=>m.send==null&&!st.sent[m.key]).length;
   const tcard=p=>{const k=plan.indexOf(p),c=p.check,end=msOf(p.day+"T00:00")+(p.start+dur(p.lvl))*3600000,started=msOf(p.day+"T00:00")+p.start*3600000<=now;
     return `<div class="tcard ${c.ok?"":"warn"} ${isPump(p.lvl)?"pump":""}">
-      <div class="hd"><strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong><span class="tag ${p.lock?"okk":""}">${p.lock?"fixé":"proposé par l'appli"}</span>${end<=now?`<span class="tag">terminé</span>`:started?`<span class="tag okk">en cours</span>`:""}</div>
+      <div class="hd"><strong>${fmtH(p.start)}–${fmtH(p.start+dur(p.lvl))} · ${esc(LEVELS[p.lvl])}</strong><span class="tag ${p.lock?"okk":""}">${p.lock?"fixé":"proposé par l'appli"}</span>${(n=>`<span class="tag ${n===p.names.length?"okc":""}">${n===p.names.length?"✅ tous confirmés":`${n}/${p.names.length} confirmé${n>1?"s":""}`}</span>`)(p.names.filter(nm=>cState(p,nm)==="ok").length)}${end<=now?`<span class="tag">terminé</span>`:started?`<span class="tag okk">en cours</span>`:""}</div>
       <div class="cond">${c.ok?`<b>${esc(c.place)}</b> · marée ${c.high?"haute":"basse"} ${c.trend} · ${c.w} nds (rafales ${c.g}) ${card(c.d)}${c.wh!=null?` · vagues ${num(c.wh)} m`:""} · pluie ${num(c.rain)} mm`:`<b style="color:var(--bad)">⚠ ${esc(c.why)}</b>`}</div>
       ${p.names.map(nm=>{const s=stuBy(nm),i=idx(`${p.day}|${p.start}|${p.lvl}|${nm}|conf`),m=msgList[i];
         return `<div class="tst"><label class="who"><input type="checkbox" data-pres="${k}" value="${esc(nm)}" checked aria-label="${esc(nm)} présent">${esc(nm)}</label>
-          ${s?stuTags(s,p.lvl):`<span class="tag">élève supprimé</span>`}
-          <span class="r">${m?`<a class="wa" data-wa="${i}" href="${waHref(m)}" target="_blank" rel="noopener">${st.sent[m.key]?"Renvoyé ✓":c.ok?"Confirmer":"Annuler"} sur WhatsApp</a>`:""}<button class="sm" data-out="${k}" data-nm="${esc(nm)}">Ne peut pas venir</button>${s&&nextStep(s,disc(p.lvl))?`<button class="sm" data-stepok="${esc(nm)}" data-dc="${disc(p.lvl)}">Étape validée ✓</button>`:""}</span></div>`}).join("")}
+          ${(cs=>cs==="ok"?`<span class="tag okc">✅ confirmé</span>`:cs==="wait"?`<span class="tag wait">⏳ en attente</span>`:"")(cState(p,nm))}${s?stuTags(s,p.lvl):`<span class="tag">élève supprimé</span>`}
+          <span class="r">${m?`<a class="wa" data-wa="${i}" href="${waHref(m)}" target="_blank" rel="noopener">${st.sent[m.key]?"Renvoyé ✓":c.ok?"Confirmer":"Annuler"} sur WhatsApp</a>`:""}<button class="sm" data-conf="${k}" data-nm="${esc(nm)}">${cState(p,nm)==="ok"?"Annuler la confirmation":"A confirmé ✓"}</button><button class="sm" data-out="${k}" data-nm="${esc(nm)}">Ne peut pas venir</button>${s&&nextStep(s,disc(p.lvl))?`<button class="sm" data-stepok="${esc(nm)}" data-dc="${disc(p.lvl)}">Étape validée ✓</button>`:""}</span></div>`}).join("")}
       <div class="ctl" style="margin-top:8px"><button class="pri sm" data-fait="${k}">Cours fait ✓</button><button class="sm" data-edit="${k}">Modifier</button><button class="sm" data-rm="${k}">Retirer le cours</button></div>
       <small class="note">« Cours fait » décompte un cours du forfait de chaque élève coché présent.</small>
     </div>`};
@@ -852,6 +868,7 @@ document.addEventListener("click",async e=>{
   else if(d.edit!=null)openEd(+d.edit);
   else if(d.rm!=null)rmLesson(+d.rm);
   else if(d.out!=null)outStu(+d.out,d.nm);
+  else if(d.conf!=null)toggleConf(+d.conf,d.nm);
   else if(d.unb!=null){st.blocked=st.blocked.filter(b=>!(b.day===d.unb&&b.name===d.nm));save();run()}
   else if(d.addday!=null)openEd(null,d.addday);
   else if(d.fait!=null)fait(+d.fait);
@@ -884,7 +901,7 @@ $("#bkFile").onchange=async e=>{
   if(!confirm(`Remplacer les données actuelles par la sauvegarde${when} (${n} élève${n>1?"s":""}) ?`))return;
   try{localStorage.setItem("kiteplan",JSON.stringify(d))}catch(x){$("#bkMsg").textContent="Impossible d'enregistrer la sauvegarde sur cet appareil.";return}
   location.reload()};
-$("#reset").onclick=()=>{if(!confirm("Effacer TOUS tes élèves, forfaits et réglages, et remettre les exemples ? C'est définitif."))return;st=clone(DEF);st.students=st.students.map(migrateStu);st.blocked=[];st.doneL=[];st.sent={};save();renderSettings();renderStudents();load()};
+$("#reset").onclick=()=>{if(!confirm("Effacer TOUS tes élèves, forfaits et réglages, et remettre les exemples ? C'est définitif."))return;st=clone(DEF);st.students=st.students.map(migrateStu);st.blocked=[];st.doneL=[];st.sent={};st.conf={};save();renderSettings();renderStudents();load()};
 let tab0="today";try{tab0=localStorage.getItem("kiteplan.tab")||"today"}catch(e){}
 showTab(tab0);
 renderSettings();renderStudents();render();load();
