@@ -121,6 +121,14 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .det summary::before{content:"▸";color:var(--mut);margin-right:2px}
 .det[open] summary::before{content:"▾"}
 .det .in{padding:4px 12px 12px}
+.per{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%;max-width:760px}
+.per label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px;flex:0 1 170px}
+.per label.com{flex:1 1 260px}
+.per input{width:100%;min-height:40px;padding:6px 8px}
+.tw{overflow-x:auto;margin:0 0 18px}
+.tw table{min-width:640px}.tw th{color:var(--mut);font-weight:600;font-size:13px}
+.tw td{vertical-align:middle}.tw td.c{max-width:280px;overflow-wrap:anywhere}.tw td.p{white-space:nowrap}
+.tw td button{font-weight:600;text-align:left}.tw tr.fini td{color:var(--mut)}
 .fin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px}
 @media(max-width:600px){.fin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .fin label,.lab{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px}
@@ -224,6 +232,9 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     <button id="addStu">+ Ajouter un élève</button>
     <button id="replan" class="pri">Recalculer le planning</button>
   </div>
+  <h3 style="margin-top:18px">Tableau des élèves</h3>
+  <div class="tw" id="stuTab"></div>
+  <h3>Fiches</h3>
   <div id="students"></div>
   <div id="unplaced" style="margin-top:18px"></div>
 </section>
@@ -320,7 +331,7 @@ function migrateStu(s){
     for(let d=0;d<7;d++){const on=(s.days||[0,1,2,3,4,5,6]).includes(d);av[d]={am:on&&am,pm:on&&pm}}
     const {days,am:_a,pm:_p,from,to,...rest}=s;s={...rest,av};
   }
-  return{pack:0,used:0,price:0,paid:0,prog:{},notes:"",hist:[],...s};
+  return{pack:0,used:0,price:0,paid:0,prog:{},notes:"",hist:[],dfrom:"",dto:"",com:"",...s};
 }
 const save=()=>{try{localStorage.setItem("kiteplan",JSON.stringify(st))}catch(e){}};
 let wx=null,plan=[],unplaced=[],aro=null,tideS=[],msgList=[];
@@ -333,6 +344,8 @@ const inSector=d=>{const s=spot();return s.dirMin<=s.dirMax?d>=s.dirMin&&d<=s.di
 const dur=l=>st.prof[l].dur,cap=l=>st.prof[l].cap;
 const isPump=l=>l==="pump";
 const disc=l=>l.split("-")[0];
+// l'élève est-il là ce jour-là ? (dates vides = toujours)
+const inPer=(s,day)=>(!s.dfrom||day>=s.dfrom)&&(!s.dto||day<=s.dto);
 const stuBy=nm=>st.students.find(s=>s.name===nm);
 // heures locales de Guyane manipulées comme de l'UTC pour éviter tout décalage de fuseau
 const msOf=t=>Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10),+t.slice(11,13),+t.slice(14,16)||0);
@@ -455,6 +468,7 @@ function schedule(){
   st.locked.forEach((l,li)=>plan.push({...l,check:slot(l.day,l.start,l.lvl),lock:true,li}));
   const need=[];
   st.students.forEach((s,i)=>{
+    if(!days.some(d=>d>=todayStr&&inPer(s,d)))return; // hors de sa période : on attend ses dates
     const r=left(s),want=r==null?s.n:Math.min(s.n,Math.max(0,r));
     if(r!=null&&s.n>Math.max(0,r))unplaced.push({s,why:r<=0?`forfait terminé (${s.used}/${s.pack} cours) : à renouveler`:(r===1?"il ne reste qu'un cours sur son forfait":`il ne reste que ${r} cours sur son forfait`)});
     const done=st.locked.filter(l=>l.names.includes(s.name)).length;
@@ -462,7 +476,7 @@ function schedule(){
   });
   const busy=(nm,day)=>st.blocked.some(b=>b.day===day&&b.name===nm)||st.doneL.some(d=>d.day===day&&(d.names.includes(nm)||d.abs.includes(nm)));
   const cands=i=>{const s=st.students[i],out=[];
-    for(const day of days){if(busy(s.name,day))continue;const a=s.av[dow(day)]||{};
+    for(const day of days){if(day<todayStr||!inPer(s,day)||busy(s.name,day))continue;const a=s.av[dow(day)]||{};
       for(const hv of halves()){if(!a[hv.k])continue;
         for(let h=hv.a;h+dur(s.lvl)<=hv.b;h++){if(day===todayStr&&h<=todayH)continue;const c=slot(day,h,s.lvl);if(c.ok)out.push({day,start:h,lvl:s.lvl,c})}}}
     return out};
@@ -530,7 +544,7 @@ function render(){
       <div class="tides">${te.map(e=>`<span class="${e.hi?"pm":"bm"}">${e.hi?"Pleine mer":"Basse mer"} ${hm(e.ms)} (${sg(e.v)} m)</span>`).join("")}</div>
       <div class="halves">${halves().map(hv=>halfBoard(day,hv)).join("")}</div>
     </div>`}).join("");
-  $("#unplaced").innerHTML=unplaced.length?`<h3>Pas de créneau trouvé</h3><ul class="unp">${unplaced.map(u=>`<li><b>${esc(u.s.name)}</b> (${esc(LEVELS[u.s.lvl])}) : ${esc(u.why)}</li>`).join("")}</ul>`:(plan.length?`<p class="stat">Tous les élèves ont un créneau.</p>`:"");
+  $("#unplaced").innerHTML=unplaced.length?`<h3>Pas de créneau trouvé</h3><ul class="unp">${unplaced.map(u=>`<li><b>${esc(u.s.name)}</b> (${esc(LEVELS[u.s.lvl])}) : ${esc(u.why)}</li>`).join("")}</ul>`:(plan.length?`<p class="stat">Tous les élèves disponibles en ce moment ont un créneau.</p>`:"");
   renderMsgs();
   renderToday();
   filterStu();
@@ -635,6 +649,7 @@ function renderStudents(){
     <select data-i="${i}" data-k="lvl" aria-label="Activité">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
     <select data-i="${i}" data-k="n" aria-label="Cours à placer cette semaine">${[0,1,2,3,4,5,6,7].map(k=>`<option value="${k}" ${k==s.n?"selected":""}>${k} cours à placer</option>`).join("")}</select>
     <div class="av"><span></span>${[1,2,3,4,5,6,0].map(d=>`<span class="dn">${DN[d]}</span>`).join("")}${["am","pm"].map(h=>`<span class="hl">${h==="am"?"matin":"aprèm"}</span>${[1,2,3,4,5,6,0].map(d=>`<label title="${DL[d]} ${h==="am"?"matin":"après-midi"}"><input type="checkbox" data-i="${i}" data-av="${d}-${h}" ${s.av[d]?.[h]?"checked":""} aria-label="${esc(s.name)} disponible ${DL[d]} ${h==="am"?"matin":"après-midi"}"></label>`).join("")}`).join("")}</div>
+    <div class="per"><label>Disponible du<input type="date" data-i="${i}" data-k="dfrom" value="${esc(s.dfrom)}"></label><label>au<input type="date" data-i="${i}" data-k="dto" value="${esc(s.dto)}"></label><label class="com">Commentaire<input data-i="${i}" data-k="com" value="${esc(s.com)}" placeholder="Ex. en vacances, plutôt le matin…"></label></div>
     <details class="det" data-det="${esc(s.name)}" ${openDet.has(s.name)?"open":""}><summary class="sum">${sumTxt(s)}</summary><div class="in">
       <div class="fin">
         <label>Cours achetés<input type="number" min="0" inputmode="numeric" data-i="${i}" data-k="pack" value="${s.pack||0}"></label>
@@ -651,13 +666,34 @@ function renderStudents(){
     <button class="sm del" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button></div>`}).join("");
   filterStu();
 }
+// tableau : qui est là, quand, et où en est son cours
+const fmtD=d=>`${+d.slice(8)} ${MO[+d.slice(5,7)-1]}`;
+const perTxt=s=>s.dfrom&&s.dto?`${fmtD(s.dfrom)} → ${fmtD(s.dto)}`:s.dfrom?`à partir du ${fmtD(s.dfrom)}`:s.dto?`jusqu'au ${fmtD(s.dto)}`:"Toujours";
+function stuState(s){
+  const today=dayOf(nowLocal()),mine=plan.filter(p=>p.names.includes(s.name)),T=(c,t)=>`<span class="tag ${c}">${t}</span>`;
+  if(s.dfrom&&s.dto&&s.dfrom>s.dto)return T("due","⚠ Dates inversées");
+  const out=mine.find(p=>!inPer(s,p.day));
+  if(out)return T("due",`⚠ Cours fixé hors période (${fmtD(out.day)})`);
+  if(mine.length)return mine.map(p=>T("okk",`📅 ${fmtD(p.day)} à ${fmtH(p.start)}`)).join(" ");
+  if(s.dto&&s.dto<today)return T("","Période finie");
+  if(s.dfrom>today){const n=Math.round((Date.parse(s.dfrom)-Date.parse(today))/864e5);return T("wait",n===1?"🕓 Arrive demain":`🕓 Arrive dans ${n} jours`)}
+  if(!+s.n)return T("","Aucun cours à placer");
+  if(left(s)!=null&&left(s)<=0)return T("end","Forfait terminé");
+  return wx?T("end","Sans créneau pour l'instant"):"";
+}
+function renderTab(){
+  const today=dayOf(nowLocal()),rk=s=>s.dto&&s.dto<today?2:s.dfrom||s.dto?0:1;
+  const l=st.students.map((s,i)=>({s,i})).sort((a,b)=>rk(a.s)-rk(b.s)||(a.s.dfrom||"").localeCompare(b.s.dfrom||"")||a.s.name.localeCompare(b.s.name,"fr"));
+  $("#stuTab").innerHTML=l.length?`<table><thead><tr><th>Élève</th><th>Activité</th><th>Disponible</th><th>Commentaire</th><th>État</th></tr></thead><tbody>${l.map(({s,i})=>`<tr data-tr="${i}" class="${rk(s)===2?"fini":""}"><td><button class="sm" data-fiche="${i}" title="Ouvrir la fiche">${esc(s.name)}</button></td><td>${esc(LEVELS[s.lvl])}</td><td class="p">${perTxt(s)}</td><td class="c">${esc(s.com)}</td><td>${stuState(s)}</td></tr>`).join("")}</tbody></table>`:`<p class="stat">Aucun élève pour l'instant.</p>`;
+}
 function filterStu(){
+  renderTab();
   const q=norm($("#q").value).trim(),qd=q.replace(/\D/g,""),f=$("#qf").value;let n=0;
   document.querySelectorAll("#students .stu").forEach(r=>{
     const s=st.students[+r.dataset.row];if(!s)return;
     const okq=!q||norm(s.name).includes(q)||norm(LEVELS[s.lvl]).includes(q)||(qd.length>=2&&String(s.tel||"").replace(/\D/g,"").includes(qd));
     const okf=f==="all"||f===disc(s.lvl)||(f==="due"&&due(s)>0)||(f==="end"&&s.pack>0&&left(s)<=0)||(f==="none"&&unplaced.some(u=>u.s===s));
-    r.hidden=!(okq&&okf);if(!r.hidden)n++;
+    r.hidden=!(okq&&okf);const tr=document.querySelector(`#stuTab [data-tr="${r.dataset.row}"]`);if(tr)tr.hidden=r.hidden;if(!r.hidden)n++;
   });
   const tot=st.students.reduce((a,s)=>a+due(s),0),fin=st.students.filter(s=>s.pack>0&&left(s)<=0).length;
   $("#qn").textContent=`${n===st.students.length?`${n} élève${n>1?"s":""}`:`${n} sur ${st.students.length} élèves`}${tot>0?` · à encaisser : ${eur(tot)}`:""}${fin?` · ${fin} forfait${fin>1?"s":""} terminé${fin>1?"s":""}`:""}`;
@@ -711,7 +747,8 @@ function edCheck(){
   const over=ed.start!==s?`<br>Le cours dépasse la fin de journée (${S.end}h) : il commencera à ${fmtH(s)}.`:"";
   const c=slot(ed.day,s,ed.lvl);
   const capW=ed.names.length>cap(ed.lvl)?`<br>⚠ ${ed.names.length} élèves pour ${cap(ed.lvl)} maximum réglés pour cette activité.`:"";
-  $("#edChk").innerHTML=`<div class="chk alert ${c.ok?"ok":""}">${fmtH(s)}–${fmtH(s+dur(ed.lvl))} · ${c.ok?`Bonnes conditions · ${esc(c.place)} · ${c.w} nds (rafales ${c.g}) · marée ${c.high?"haute":"basse"}`:`⚠ ${esc(c.why)} (tu peux quand même l'enregistrer)`}${over}${capW}</div>`;
+  const abs=ed.names.map(stuBy).filter(x=>x&&!inPer(x,ed.day)),perW=abs.map(x=>`<br>⚠ ${esc(x.name)} n'est pas disponible ce jour-là (${perTxt(x)}).`).join("");
+  $("#edChk").innerHTML=`<div class="chk alert ${c.ok?"ok":""}">${fmtH(s)}–${fmtH(s+dur(ed.lvl))} · ${c.ok?`Bonnes conditions · ${esc(c.place)} · ${c.w} nds (rafales ${c.g}) · marée ${c.high?"haute":"basse"}`:`⚠ ${esc(c.why)} (tu peux quand même l'enregistrer)`}${over}${capW}${perW}</div>`;
 }
 function closeEd(){$("#ovl").hidden=true;const r=ed&&ed.ret;ed=null;if(r&&r.isConnected)r.focus()}
 function saveEd(){
@@ -834,9 +871,10 @@ document.addEventListener("change",e=>{
   if(d.av){const [dd,h]=d.av.split("-");s.av[dd]={...(s.av[dd]||{}),[h]:t.checked}}
   else if(d.step!=null){const dc=disc(s.lvl),j=+d.step,p=progOf(s,dc).filter(x=>x!==j);if(t.checked)p.push(j);s.prog={...(s.prog||{}),[dc]:p.sort((a,b)=>a-b)}}
   else if(d.k){
-    const v=["name","lvl","tel","notes"].includes(d.k)?t.value.trim():Math.max(0,+t.value||0);
+    const v=["name","lvl","tel","notes","dfrom","dto","com"].includes(d.k)?t.value.trim():Math.max(0,+t.value||0);
     if(d.k==="name"){const old=s.name;if(!v){t.value=old;return}
       st.locked.forEach(l=>l.names=l.names.map(n=>n===old?v:n));st.blocked.forEach(b=>{if(b.name===old)b.name=v});
+      for(const o of ["sent","conf"])st[o]=Object.fromEntries(Object.entries(st[o]).map(([k,x])=>{const a=k.split("|");if(a[3]===old)a[3]=v;return[a.join("|"),x]}));
       if(openDet.has(old)){openDet.delete(old);openDet.add(v)}t.closest(".stu").querySelector(".det").dataset.det=v}
     s[d.k]=v;
     if(d.k==="lvl"){save();renderStudents();run();return}
@@ -868,6 +906,7 @@ document.addEventListener("click",async e=>{
   else if(d.edit!=null)openEd(+d.edit);
   else if(d.rm!=null)rmLesson(+d.rm);
   else if(d.out!=null)outStu(+d.out,d.nm);
+  else if(d.fiche!=null){const r=document.querySelector(`.stu[data-row="${d.fiche}"]`);if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.querySelector('[data-k="dfrom"]').focus({preventScroll:true})}}
   else if(d.conf!=null)toggleConf(+d.conf,d.nm);
   else if(d.unb!=null){st.blocked=st.blocked.filter(b=>!(b.day===d.unb&&b.name===d.nm));save();run()}
   else if(d.addday!=null)openEd(null,d.addday);
