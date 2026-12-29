@@ -126,6 +126,15 @@ body.dragging,body.dragging *{user-select:none;-webkit-user-select:none;cursor:g
 .per label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:3px;flex:0 1 170px}
 .per label.com{flex:1 1 260px}
 .per input{width:100%;min-height:40px;padding:6px 8px}
+.bilan{display:flex;flex-wrap:wrap;gap:8px 22px;padding:10px 0 14px}
+.bilan div{display:flex;flex-direction:column;line-height:1.2}.bilan b{font-size:20px;font-variant-numeric:tabular-nums}.bilan span{font-size:13px;color:var(--mut)}
+#base table{min-width:1060px}#base td input{width:74px;min-width:0}#base small{display:block;font-size:13px;color:var(--mut);max-width:200px;white-space:normal;overflow-wrap:anywhere}
+#base .nmc,#base th:nth-child(3){position:sticky;left:0;background:var(--bg);z-index:1;min-width:120px}
+#base .lk{border:0;background:none;padding:4px 0;min-height:32px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+#base .tg{min-height:38px;padding:4px 8px;font-size:14px;color:var(--mut);background:var(--bg);white-space:nowrap}
+#base .tg.on{background:var(--go2);border-color:var(--go);color:var(--ink)}#base .ac{min-width:38px;margin-right:3px;text-align:center}
+#base tr.rel td:first-child{box-shadow:inset 4px 0 0 var(--kite)}#base tr.rel td:first-child{padding-left:10px}
+.box .row.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.box .lab input{width:100%}
 .tw{overflow-x:auto;margin:0 0 18px}
 .tw table{min-width:640px}.tw th{color:var(--mut);font-weight:600;font-size:13px}
 .tw td{vertical-align:middle}.tw td.c{max-width:280px;overflow-wrap:anywhere}.tw td.p{white-space:nowrap}
@@ -233,11 +242,33 @@ small.note{color:var(--mut);font-size:13px;display:block;margin-top:8px}
     <button id="addStu">+ Ajouter un élève</button>
     <button id="replan" class="pri">Recalculer le planning</button>
   </div>
-  <h3 style="margin-top:18px">Tableau des élèves</h3>
+  <h3 style="margin-top:18px">Qui est là, et quand</h3>
   <div class="tw" id="stuTab"></div>
   <h3>Fiches</h3>
   <div id="students"></div>
   <div id="unplaced" style="margin-top:18px"></div>
+</section>
+
+<section class="band" data-pane="base" hidden>
+  <h2>Tableau de l'année</h2>
+  <div class="search">
+    <select id="by" aria-label="Année" style="flex:0 0 110px"></select>
+    <input id="bq" type="search" placeholder="Rechercher un nom ou un téléphone (toutes les années)" aria-label="Rechercher dans le tableau" autocomplete="off">
+    <select id="bf" aria-label="Filtrer le tableau">
+      <option value="all">Tout le monde</option>
+      <option value="wait">En attente de réponse</option>
+      <option value="rel">À relancer</option>
+      <option value="plan">Dans le planning</option>
+      <option value="lic">Licence pas prise</option>
+      <option value="arch">Archivés</option>
+    </select>
+  </div>
+  <div class="ctl" style="margin:8px 0 12px"><button id="addBase" class="pri">+ Ajouter une personne</button><button id="expBase">Exporter pour Excel</button></div>
+  <div id="bmsg" role="status"></div>
+  <div class="bilan" id="bilan"></div>
+  <div class="tw" id="base"></div>
+  <small class="note">ME : récap et flyers envoyés. ROK : la personne a répondu, l'appli peut lui placer des cours. K : kite, W : wing, KF : kitefoil, PF : pumping foil. Touche un nom pour corriger ses infos. En orange : ME envoyé depuis 3 jours ou plus, sans réponse.</small>
+  <div id="bkWarn" style="margin-top:14px"></div>
 </section>
 
 <section class="band" data-pane="msg" hidden>
@@ -301,7 +332,7 @@ const DEF={
     "wing-conf":{min:14,max:26,gust:32,dur:2,cap:3},
     "pump":{min:0,max:8,gust:14,dur:1,cap:2}
   },
-  set:{start:8,mid:13,end:18,rainMm:2,days:7,gap:0,model:"arome",corr:0,aromeUrl:"arome.json",tideRef:0,tideShift:0,notice:30,lieuMsg:1,apcat:1},
+  set:{start:8,mid:13,end:18,rainMm:2,days:7,gap:0,model:"arome",corr:0,aromeUrl:"arome.json",tideRef:0,tideShift:0,notice:30,lieuMsg:1,apcat:1,pSea:70,pLic:14.5,pAdh:30},
   students:[
     {name:"Léa",lvl:"kite-deb",days:[1,2,3,4,5],am:true,pm:true,n:2,pack:5,used:2,price:400,paid:200,prog:{kite:[0,1,2]}},
     {name:"Marc",lvl:"kite-deb",days:[3,6,0],am:true,pm:true,n:1},
@@ -324,7 +355,7 @@ if(!st||!st.prof)st=clone(DEF);
   const old=st.set||{};
   st.set={...DEF.set,...old};
   for(const k of Object.keys(DEF.prof))st.prof[k]={...DEF.prof[k],...(st.prof[k]||{}),...(k!=="pump"&&old.dur&&!(st.prof[k]||{}).dur?{dur:old.dur,cap:old.cap||3}:{})};
-  st.students=(st.students||[]).map(migrateStu);
+  st.students=(st.students||[]).map(migrateStu);prepStus();
   delete st.set.dur;delete st.set.cap;delete st.set.tideMin;
   st.locked=st.locked||[];st.blocked=st.blocked||[];st.doneL=st.doneL||[];st.sent=st.sent||{};st.conf=st.conf||{};
   if(!MODELS[st.set.model])st.set.model="best_match";
@@ -336,6 +367,11 @@ function migrateStu(s){
     const {days,am:_a,pm:_p,from,to,...rest}=s;s={...rest,av};
   }
   return{pack:0,used:0,price:0,paid:0,prog:{},notes:"",hist:[],dfrom:"",dto:"",com:"",...s};
+}
+// élèves d'avant le Tableau : déjà dans le planning (ROK), rangés en 2026
+function prepStus(){
+  const n=st.students.length;
+  st.students.forEach((s,i)=>{if(!s.y)Object.assign(s,{arr:"",me:"ok",rok:"ok",act:[s.lvl.startsWith("wing")?"w":s.lvl==="pump"?"pf":"k"],y:{2026:{ns:s.pack||0,eur:s.paid||0}}});if(!s.seq)s.seq=n-i});
 }
 const save=()=>{try{localStorage.setItem("kiteplan",JSON.stringify(st))}catch(e){}};
 let wx=null,plan=[],unplaced=[],aro=null,tideS=[],msgList=[],coefS=[];
@@ -351,6 +387,7 @@ const disc=l=>l.split("-")[0];
 // l'élève est-il là ce jour-là ? (dates vides = toujours)
 const inPer=(s,day)=>(!s.dfrom||day>=s.dfrom)&&(!s.dto||day<=s.dto);
 const stuBy=nm=>st.students.find(s=>s.name===nm);
+const pn=nm=>(stuBy(nm)||{}).pre||nm; // prénom pour les messages
 // heures locales de Guyane manipulées comme de l'UTC pour éviter tout décalage de fuseau
 const msOf=t=>Date.UTC(+t.slice(0,4),+t.slice(5,7)-1,+t.slice(8,10),+t.slice(11,13),+t.slice(14,16)||0);
 const hm=ms=>{const d=new Date(ms);return `${d.getUTCHours()}h${String(d.getUTCMinutes()).padStart(2,"0")}`};
@@ -358,7 +395,7 @@ const dayOf=ms=>new Date(ms).toISOString().slice(0,10);
 const fmtH=h=>{const H=Math.floor(h),M=Math.round((h-H)*60);return M?`${H}h${String(M).padStart(2,"0")}`:`${H}h`};
 const num=(v,d=1)=>v.toFixed(d).replace(".",",");
 const sg=v=>(v>=0?"+":"−")+num(Math.abs(v));
-const eur=v=>`${Math.round(v*100)/100} €`.replace(".",",");
+const eur=v=>{const r=Math.round(v*100)/100;return `${Number.isInteger(r)?r:r.toFixed(2)} €`.replace(".",",")};
 
 // ---- forfait, paiement, progression d'un élève
 const left=s=>s.pack>0?s.pack-(s.used||0):null;
@@ -489,7 +526,7 @@ function schedule(){
   st.locked.forEach((l,li)=>plan.push({...l,check:slot(l.day,l.start,l.lvl),lock:true,li}));
   const need=[];
   st.students.forEach((s,i)=>{
-    if(!days.some(d=>d>=todayStr&&inPer(s,d)))return; // hors de sa période : on attend ses dates
+    if(!inPlan(s)||!days.some(d=>d>=todayStr&&inPer(s,d)))return; // hors de sa période : on attend ses dates
     const r=left(s),want=r==null?s.n:Math.min(s.n,Math.max(0,r));
     if(r!=null&&s.n>Math.max(0,r))unplaced.push({s,why:r<=0?`forfait terminé (${s.used}/${s.pack} cours) : à renouveler`:(r===1?"il ne reste qu'un cours sur son forfait":`il ne reste que ${r} cours sur son forfait`)});
     const done=st.locked.filter(l=>l.names.includes(s.name)).length;
@@ -607,10 +644,10 @@ function renderMsgs(){
     const send=start-S.notice*60000,c=p.check,act=LEVELS[p.lvl].toLowerCase(),h1=fmtH(p.start),h2=fmtH(p.start+dur(p.lvl));
     p.names.forEach(nm=>{
       const base=`${p.day}|${p.start}|${p.lvl}|${nm}`;
-      if(c.ok)props.push({key:base+"|prop",nm,p,start,txt:`Salut ${nm} ! Je te propose un cours de ${act} ${quand(p.day)} de ${h1} à ${h2}${lieu(p)?", "+lieu(p):""}, à marée ${c.high?"haute":"basse"}. Je t'envoie un message ${S.notice} minutes avant le cours pour te confirmer s'il est maintenu ou annulé selon la météo. Ça te va ?`});
+      if(c.ok)props.push({key:base+"|prop",nm,p,start,txt:`Salut ${pn(nm)} ! Je te propose un cours de ${act} ${quand(p.day)} de ${h1} à ${h2}${lieu(p)?", "+lieu(p):""}, à marée ${c.high?"haute":"basse"}. Je t'envoie un message ${S.notice} minutes avant le cours pour te confirmer s'il est maintenu ou annulé selon la météo. Ça te va ?`});
       confs.push({key:base+"|conf",nm,p,start,send,txt:c.ok
-        ?`Salut ${nm} ! C'est confirmé pour ton cours de ${act} à ${h1} (jusqu'à ${h2}). ${lieu(p)?`Rendez-vous ${lieu(p)}, marée ${c.high?"haute":"basse"}.`:`Marée ${c.high?"haute":"basse"}.`} ${isPump(p.lvl)?"Pas de vent, parfait pour le pumping !":`Vent prévu ${c.w} nœuds.`}${c.wh!=null?` Vagues ${num(c.wh)} m.`:""} À tout de suite !`
-        :`Salut ${nm}, désolé : le cours de ${act} de ${h1} est annulé (${c.why}). Je te propose un autre créneau très vite.`});
+        ?`Salut ${pn(nm)} ! C'est confirmé pour ton cours de ${act} à ${h1} (jusqu'à ${h2}). ${lieu(p)?`Rendez-vous ${lieu(p)}, marée ${c.high?"haute":"basse"}.`:`Marée ${c.high?"haute":"basse"}.`} ${isPump(p.lvl)?"Pas de vent, parfait pour le pumping !":`Vent prévu ${c.w} nœuds.`}${c.wh!=null?` Vagues ${num(c.wh)} m.`:""} À tout de suite !`
+        :`Salut ${pn(nm)}, désolé : le cours de ${act} de ${h1} est annulé (${c.why}). Je te propose un autre créneau très vite.`});
     });
   });
   props.sort((a,b)=>a.start-b.start);confs.sort((a,b)=>a.send-b.send);
@@ -664,7 +701,7 @@ function renderToday(){
 const openDet=new Set();
 const sumTxt=s=>{const dc=disc(s.lvl),n=progOf(s,dc).length;return `${s.pack>0?`<span class="tag ${left(s)<=0?"end":""}">forfait ${s.used||0}/${s.pack} cours</span>`:`<span class="tag">pas de forfait</span>`} ${s.price>0?(due(s)>0?`<span class="tag due">doit ${eur(due(s))}</span>`:`<span class="tag okk">payé ✓</span>`):""} <span class="tag">progression ${n}/${STEPS[dc].length}</span> <span>Forfait, paiement, progression, notes</span>`};
 function renderStudents(){
-  $("#students").innerHTML=st.students.map((s,i)=>{const dc=disc(s.lvl),pr=progOf(s,dc);return `<div class="stu" data-row="${i}">
+  $("#students").innerHTML=st.students.map((s,i)=>{if(!inPlan(s))return"";const dc=disc(s.lvl),pr=progOf(s,dc);return `<div class="stu" data-row="${i}">
     <input class="nm" data-i="${i}" data-k="name" value="${esc(s.name)}" aria-label="Nom">
     <input class="tel" type="tel" inputmode="tel" data-i="${i}" data-k="tel" value="${esc(s.tel||"")}" placeholder="Téléphone (0694 12 34 56)" aria-label="Téléphone de ${esc(s.name)}">
     <select data-i="${i}" data-k="lvl" aria-label="Activité">${Object.entries(LEVELS).map(([k,v])=>`<option value="${k}" ${k===s.lvl?"selected":""}>${v}</option>`).join("")}</select>
@@ -684,7 +721,7 @@ function renderStudents(){
       <label class="lab">Notes (matériel, taille d'aile, points à travailler…)<textarea data-i="${i}" data-k="notes" rows="3">${esc(s.notes||"")}</textarea></label>
       ${(s.hist||[]).length?`<p class="stat" style="margin:8px 0 0">Derniers cours : ${s.hist.slice(-6).reverse().map(h=>esc(`${fmtDay(h.day).toLowerCase()} (${LEVELS[h.lvl]||h.lvl})`)).join(", ")}</p>`:""}
     </div></details>
-    <button class="sm del" data-del="${i}" aria-label="Supprimer ${esc(s.name)}">Supprimer</button></div>`}).join("");
+    <button class="sm del" data-arch="${i}" aria-label="Archiver ${esc(s.name)}">Archiver</button></div>`}).join("");
   filterStu();
 }
 // tableau : qui est là, quand, et où en est son cours
@@ -704,11 +741,11 @@ function stuState(s){
 }
 function renderTab(){
   const today=dayOf(nowLocal()),rk=s=>s.dto&&s.dto<today?2:s.dfrom||s.dto?0:1;
-  const l=st.students.map((s,i)=>({s,i})).sort((a,b)=>rk(a.s)-rk(b.s)||(a.s.dfrom||"").localeCompare(b.s.dfrom||"")||a.s.name.localeCompare(b.s.name,"fr"));
+  const l=st.students.map((s,i)=>({s,i})).filter(x=>inPlan(x.s)).sort((a,b)=>rk(a.s)-rk(b.s)||(a.s.dfrom||"").localeCompare(b.s.dfrom||"")||a.s.name.localeCompare(b.s.name,"fr"));
   $("#stuTab").innerHTML=l.length?`<table><thead><tr><th>Élève</th><th>Activité</th><th>Disponible</th><th>Commentaire</th><th>État</th></tr></thead><tbody>${l.map(({s,i})=>`<tr data-tr="${i}" class="${rk(s)===2?"fini":""}"><td><button class="sm" data-fiche="${i}" title="Ouvrir la fiche">${esc(s.name)}</button></td><td>${esc(LEVELS[s.lvl])}</td><td class="p">${perTxt(s)}</td><td class="c">${esc(s.com)}</td><td>${stuState(s)}</td></tr>`).join("")}</tbody></table>`:`<p class="stat">Aucun élève pour l'instant.</p>`;
 }
 function filterStu(){
-  renderTab();
+  renderTab();renderBase();
   const q=norm($("#q").value).trim(),qd=q.replace(/\D/g,""),f=$("#qf").value;let n=0;
   document.querySelectorAll("#students .stu").forEach(r=>{
     const s=st.students[+r.dataset.row];if(!s)return;
@@ -716,17 +753,17 @@ function filterStu(){
     const okf=f==="all"||f===disc(s.lvl)||(f==="due"&&due(s)>0)||(f==="end"&&s.pack>0&&left(s)<=0)||(f==="none"&&unplaced.some(u=>u.s===s));
     r.hidden=!(okq&&okf);const tr=document.querySelector(`#stuTab [data-tr="${r.dataset.row}"]`);if(tr)tr.hidden=r.hidden;if(!r.hidden)n++;
   });
-  const tot=st.students.reduce((a,s)=>a+due(s),0),fin=st.students.filter(s=>s.pack>0&&left(s)<=0).length;
-  $("#qn").textContent=`${n===st.students.length?`${n} élève${n>1?"s":""}`:`${n} sur ${st.students.length} élèves`}${tot>0?` · à encaisser : ${eur(tot)}`:""}${fin?` · ${fin} forfait${fin>1?"s":""} terminé${fin>1?"s":""}`:""}`;
+  const L=st.students.filter(inPlan),tot=L.reduce((a,s)=>a+due(s),0),fin=L.filter(s=>s.pack>0&&left(s)<=0).length;
+  $("#qn").textContent=`${n===L.length?`${n} élève${n>1?"s":""}`:`${n} sur ${L.length} élèves`}${tot>0?` · à encaisser : ${eur(tot)}`:""}${fin?` · ${fin} forfait${fin>1?"s":""} terminé${fin>1?"s":""}`:""}`;
 }
 function renderSettings(){
   $("#model").innerHTML=Object.entries(MODELS).map(([k,v])=>`<option value="${k}" ${k===st.set.model?"selected":""}>${v}</option>`).join("");
   $("#spot").innerHTML=SPOTS.map(s=>`<option value="${s.id}" ${s.id===st.spot?"selected":""}>${s.name}</option>`).join("");
   const C=[["min","Vent min"],["max","Vent max"],["gust","Rafales max"],["dur","Durée (h)"],["cap","Élèves max"]];
   $("#prof").innerHTML=`<tr><th>Activité</th>${C.map(c=>`<th>${c[1]}</th>`).join("")}</tr>`+Object.entries(LEVELS).map(([k,v])=>`<tr><td>${v}</td>${C.map(([f,l])=>`<td><input type="number" data-p="${k}" data-f="${f}" value="${st.prof[k][f]}" aria-label="${v} ${l}"></td>`).join("")}</tr>`).join("");
-  const F=[["start","Début de journée (h)"],["mid","Début de l'après-midi (h)"],["end","Fin de journée (h)"],["notice","Message envoyé avant le cours (min)"],["tideRef","Seuil marée haute / basse (m)"],["tideShift","Décalage horaire marée (min, + = plus tard)"],["rainMm","Pluie max (mm/h, au-dessus = grain)"],["gap","Pause entre cours (h)"],["days","Jours de prévision (1–7)"],["corr","Correctif vent (nds, ex. +2 si le modèle sous-estime)"]];
+  const F=[["start","Début de journée (h)"],["mid","Début de l'après-midi (h)"],["end","Fin de journée (h)"],["notice","Message envoyé avant le cours (min)"],["tideRef","Seuil marée haute / basse (m)"],["tideShift","Décalage horaire marée (min, + = plus tard)"],["rainMm","Pluie max (mm/h, au-dessus = grain)"],["gap","Pause entre cours (h)"],["days","Jours de prévision (1–7)"],["corr","Correctif vent (nds, ex. +2 si le modèle sous-estime)"],["pSea","Prix d'une séance (€)"],["pLic","Licence (€)"],["pAdh","Adhésion (€)"]];
   $("#lieuxSet").innerHTML=`<label class="chkl"><input type="checkbox" data-sb="lieuMsg" ${st.set.lieuMsg?"checked":""}> Écrire le lieu dans les messages WhatsApp</label><label class="chkl"><input type="checkbox" data-sb="apcat" ${st.set.apcat?"checked":""}> Cours à l'APCAT à marée basse</label>`;
-  $("#settings").innerHTML=F.map(([k,l])=>`<label>${l}<input type="number" step="${k==="tideRef"?0.1:k==="corr"?0.5:k==="tideShift"||k==="notice"?5:1}" data-s="${k}" value="${st.set[k]}"></label>`).join("");
+  $("#settings").innerHTML=F.map(([k,l])=>`<label>${l}<input type="number" step="${k==="tideRef"?0.1:k==="corr"||k==="pLic"?0.5:k==="tideShift"||k==="notice"?5:1}" data-s="${k}" value="${st.set[k]}"></label>`).join("");
 }
 function run(){schedule();render()}
 
@@ -749,7 +786,7 @@ function openEd(k,day){
 }
 function drawEd(){
   const S=st.set,hours=[];for(let h=S.start;h<S.end;h++)hours.push(h);
-  const list=[...st.students].sort((a,b)=>(disc(b.lvl)===disc(ed.lvl))-(disc(a.lvl)===disc(ed.lvl))||a.name.localeCompare(b.name,"fr"));
+  const list=st.students.filter(s=>inPlan(s)||ed.names.includes(s.name)).sort((a,b)=>(disc(b.lvl)===disc(ed.lvl))-(disc(a.lvl)===disc(ed.lvl))||a.name.localeCompare(b.name,"fr"));
   $("#edBox").innerHTML=`<h3 id="edT">${ed.k==null?"Ajouter un cours":"Modifier le cours"}</h3>
     <div class="row">
       <label class="lab">Jour<select data-ed="day">${ed.days.map(d=>`<option value="${d}" ${d===ed.day?"selected":""}>${esc(fmtDay(d))}</option>`).join("")}</select></label>
@@ -871,8 +908,152 @@ function dragEnd(drop){
   if(drop&&d.dh){const [day,h]=d.dh.split("|");moveLesson(d.k,day,+h)}
 }
 
+// ---- tableau de l'année : tout le monde, dans l'ordre d'arrivée
+const PF=[["k","K","kite","kite-deb"],["w","W","wing","wing-deb"],["kf","KF","kitefoil","kite-int"],["pf","PF","pumping foil","pump"]];
+const todayD=()=>dayOf(nowLocal()),curY=()=>todayD().slice(0,4);
+const inPlan=s=>!!s.rok&&!s.arch;
+const rec=(s,Y)=>({ns:0,eur:0,...((s.y||{})[Y]||{})});
+const setRec=(s,Y,o)=>{s.y={...(s.y||{}),[Y]:{...rec(s,Y),...o}}};
+const inYear=(s,Y)=>!!(s.y&&s.y[Y])||(Y===curY()&&inPlan(s));
+const totY=(s,Y)=>{const r=rec(s,Y);return (r.lic||0)+(r.adh||0)+(r.eur||0)};
+const isD=v=>/^\d{4}-/.test(v||"");
+const ago=d=>Math.round((Date.parse(todayD())-Date.parse(d))/864e5);
+const byArr=(a,b)=>(a.arr||"").localeCompare(b.arr||"")||a.seq-b.seq;
+// ME envoyé depuis 3 jours ou plus, sans ROK (compté depuis la dernière relance)
+const lastMe=s=>(s.rel||[]).slice(-1)[0]||(isD(s.me)?s.me:"");
+const toRel=s=>!s.rok&&!s.arch&&!!lastMe(s)&&ago(lastMe(s))>=3;
+const actsTxt=s=>PF.filter(p=>(s.act||[]).includes(p[0])).map(p=>p[2]).join(" et ")||"glisse";
+const relHref=s=>`https://wa.me/${waNum(s.tel)}?text=${encodeURIComponent(`Salut ${pn(s.name)} ! Tu nous avais contactés pour des cours de ${actsTxt(s)} 🤙 Ça te tente toujours ? Si oui, envoie-moi tes dispos (jours, matin ou après-midi) et je te cale un cours dès que les conditions sont bonnes. Sans réponse de ta part, je laisse la place à quelqu'un d'autre. À bientôt !`)}`;
+let yr=curY();
+function renderBase(){
+  const ys=[...new Set([curY(),...st.students.flatMap(s=>Object.keys(s.y||{}))])].sort().reverse();
+  if(!ys.includes(yr))yr=curY();
+  $("#by").innerHTML=ys.map(y=>`<option ${y===yr?"selected":""}>${y}</option>`).join("");
+  const q=norm($("#bq").value).trim(),qd=q.replace(/\D/g,""),f=$("#bf").value;
+  const all=st.students.filter(s=>inYear(s,yr)).sort(byArr),no=new Map(all.map((s,i)=>[s,i+1]));
+  // une recherche regarde aussi les autres années
+  const l=(q?[...st.students].sort(byArr):all).filter(s=>
+    (!q||norm(s.name).includes(q)||(qd.length>=2&&String(s.tel||"").replace(/\D/g,"").includes(qd)))&&
+    (f==="all"||(f==="wait"&&!s.rok&&!s.arch)||(f==="rel"&&toRel(s))||(f==="plan"&&inPlan(s))||(f==="arch"&&!!s.arch)||(f==="lic"&&inPlan(s)&&rec(s,yr).lic==null)));
+  const mk=(i,k,v,t)=>`<button class="tg ${v?"on":""}" data-tg="${k}" data-i="${i}" aria-pressed="${!!v}">${v?(isD(v)?`✓ ${fmtD(v)}`:"✓"):t}</button>`;
+  $("#base").innerHTML=l.length?`<table><thead><tr><th>N°</th><th>Arrivée</th><th>Prénom Nom</th><th>ME</th><th>ROK</th><th>Activité</th><th>Licence</th><th>Adhésion</th><th>Séances</th><th>Payé séances</th><th>Total</th><th></th></tr></thead><tbody>${l.map(s=>{
+    const i=st.students.indexOf(s),r=rec(s,yr),n=esc(s.name);
+    return `<tr class="${s.arch?"fini":toRel(s)?"rel":""}" data-br="${i}"><td>${no.get(s)||"–"}</td><td class="p">${s.arr?fmtD(s.arr)+(s.arr.slice(0,4)===yr?"":" "+s.arr.slice(0,4)):"–"}</td>
+      <td class="nmc"><button class="lk" data-pers="${i}" title="Modifier">${n}</button>${s.tel?`<small>${esc(s.tel)}</small>`:""}${s.com?`<small>${esc(s.com)}</small>`:""}</td>
+      <td>${mk(i,"me",s.me,"ME")}</td><td>${mk(i,"rok",s.rok,"ROK")}</td>
+      <td class="p">${PF.map(p=>`<button class="tg ac ${(s.act||[]).includes(p[0])?"on":""}" data-ac="${p[0]}" data-i="${i}" title="${p[2]}" aria-label="${n} : ${p[2]}" aria-pressed="${(s.act||[]).includes(p[0])}">${p[1]}</button>`).join("")}</td>
+      <td>${mk(i,"lic",r.lic!=null,eur(st.set.pLic))}</td><td>${mk(i,"adh",r.adh!=null,eur(st.set.pAdh))}</td>
+      <td><input type="number" min="0" inputmode="numeric" data-yn="ns" data-i="${i}" value="${r.ns}" aria-label="Séances payées par ${n}"></td>
+      <td><input type="number" min="0" step="any" inputmode="decimal" data-yn="eur" data-i="${i}" value="${r.eur}" aria-label="Montant des séances de ${n} en euros"></td>
+      <td class="p"><b data-tot>${eur(totY(s,yr))}</b></td>
+      <td class="p">${s.arch?`<button class="sm pri" data-repl="${i}">Replacer dans le planning</button>`:s.rok?`<button class="sm" data-arch="${i}">Archiver</button>`:toRel(s)?`<a class="wa" data-rel="${i}" href="${relHref(s)}" target="_blank" rel="noopener">Relancer</a>`:""}${!s.rok&&(s.rel||[]).length?`<small>${s.rel.length} relance${s.rel.length>1?"s":""}, ${fmtD(lastMe(s))}</small>`:""}</td></tr>`}).join("")}</tbody></table>`
+    :`<p class="stat">${q?"Personne ne correspond à cette recherche.":f!=="all"?"Personne dans cette liste.":"Personne pour l'instant."}</p>`;
+  renderBilan();
+  const old=st.bk?ago(st.bk):null;
+  $("#bkWarn").innerHTML=old==null||old>=30?`<div class="alert info">${old==null?"Aucune sauvegarde faite depuis cet appareil":`Dernière sauvegarde il y a ${old} jours`} : ce tableau n'existe que sur cet iPad. <button class="sm" data-bk>Sauvegarder maintenant</button></div>`:"";
+}
+function renderBilan(){
+  const a=st.students.filter(s=>inYear(s,yr)),c=f=>a.filter(f).length,sum=f=>a.reduce((t,s)=>t+f(rec(s,yr)),0);
+  const T=[["Personnes",a.length],["ME",c(s=>s.me)],["ROK",c(s=>s.rok)],...PF.map(p=>[p[1],c(s=>(s.act||[]).includes(p[0]))]),["Licences",c(s=>rec(s,yr).lic!=null)],["Adhésions",c(s=>rec(s,yr).adh!=null)],["Séances",sum(r=>r.ns)],["Encaissé",eur(sum(r=>(r.lic||0)+(r.adh||0)+(r.eur||0)))]];
+  $("#bilan").innerHTML=T.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("");
+}
+function rename(s,v){ // change le nom partout (cours, messages, confirmations)
+  const old=s.name;v=v.trim();if(!v||v===old)return v===old;
+  if(stuBy(v)){alert(`« ${v} » existe déjà dans le tableau.`);return false}
+  st.locked.forEach(l=>l.names=l.names.map(n=>n===old?v:n));st.blocked.forEach(b=>{if(b.name===old)b.name=v});
+  st.doneL.forEach(d=>{d.names=d.names.map(n=>n===old?v:n);d.abs=d.abs.map(n=>n===old?v:n)});
+  for(const o of ["sent","conf"])st[o]=Object.fromEntries(Object.entries(st[o]).map(([k,x])=>{const a=k.split("|");if(a[3]===old)a[3]=v;return[a.join("|"),x]}));
+  if(openDet.has(old)){openDet.delete(old);openDet.add(v)}
+  s.name=v;if(s.pre&&!v.startsWith(s.pre))s.pre="";
+  return true;
+}
+function leavePlan(s){ // libère les cours à venir
+  st.locked.forEach(l=>l.names=l.names.filter(n=>n!==s.name));st.locked=st.locked.filter(l=>l.names.length);
+  st.blocked=st.blocked.filter(b=>b.name!==s.name);
+}
+const hasLes=s=>plan.some(p=>p.names.includes(s.name));
+const refresh=()=>{save();renderStudents();run()};
+function archive(i){
+  const s=st.students[i];
+  if(!confirm(`Archiver ${s.name} ?\n${hasLes(s)?"Ses cours à venir sont retirés du planning. ":"Il n'y aura plus de cours placé pour cette personne. "}Sa ligne reste dans le Tableau, avec toutes ses infos.`))return;
+  setRec(s,curY(),{});leavePlan(s);s.arch=todayD();refresh();
+}
+function backToPlan(i){
+  const s=st.students[i],t=todayD();
+  s.arch="";if(!s.rok)s.rok=t;setRec(s,curY(),{});s.n=Math.max(1,+s.n||0);
+  if(s.dto&&s.dto<t){s.dfrom="";s.dto=""}
+  if(left(s)!=null&&left(s)<=0&&!due(s))Object.assign(s,{pack:0,used:0,price:0,paid:0});
+  $("#bmsg").innerHTML=`<div class="alert ok">${esc(s.name)} est de retour dans le planning. Vérifie ses disponibilités. <button class="sm" data-voir="${i}">Voir sa fiche</button></div>`;
+  refresh();
+}
+function voir(i){
+  $("#q").value="";$("#qf").value="all";filterStu();showTab("stu");
+  const r=document.querySelector(`.stu[data-row="${i}"]`);if(r)r.scrollIntoView({block:"center"});
+}
+function toggle(k,i){
+  const s=st.students[i],t=todayD();
+  if(k==="lic"||k==="adh"){const on=rec(s,yr)[k]!=null;setRec(s,yr,{[k]:on?null:+st.set[k==="lic"?"pLic":"pAdh"]||0});save();renderBase();return}
+  if(s[k]&&s[k]!==t&&!confirm(k==="rok"&&hasLes(s)?`Enlever ROK pour ${s.name} ? Ses cours à venir sont retirés du planning.`:`Enlever ${k.toUpperCase()} pour ${s.name} ?`))return;
+  if(s[k]){s[k]="";if(k==="rok"){setRec(s,curY(),{});leavePlan(s)}}
+  else{s[k]=t;if(k==="rok"&&!s.arch)s.n=Math.max(1,+s.n||0)}
+  if(k==="me")s.rel=[];
+  refresh();
+}
+function toggleAct(c,i){
+  const s=st.students[i],a=s.act||[];s.act=a.includes(c)?a.filter(x=>x!==c):[...a,c];
+  if(!s.rok&&s.act.length&&!s.act.some(x=>disc(PF.find(p=>p[0]===x)[3])===disc(s.lvl)))s.lvl=PF.find(p=>p[0]===s.act[0])[3];
+  save();renderStudents();
+}
+// fiche de base : à l'arrivée d'une personne, ou pour corriger ses infos
+let pers=null;
+function openPers(i,rok){
+  const s=i==null?null:st.students[i],pre=s?s.pre||"":"",nom=s?(pre?s.name.slice(pre.length).trim():s.name):"";
+  pers={i};ed={ret:document.activeElement};
+  $("#edBox").innerHTML=`<h3 id="edT">${s?"Modifier les infos":"Nouvelle personne"}</h3>
+    <div class="row two"><label class="lab">Prénom<input id="pPre" value="${esc(s&&!pre?s.name:pre)}" autocomplete="off"></label><label class="lab">Nom<input id="pNom" value="${esc(s&&!pre?"":nom)}" autocomplete="off"></label>
+      <label class="lab">Téléphone<input id="pTel" type="tel" inputmode="tel" value="${esc(s?s.tel||"":"")}" placeholder="0694 12 34 56" autocomplete="off"></label><label class="lab">Date d'arrivée<input id="pArr" type="date" value="${esc(s?s.arr||"":todayD())}"></label></div>
+    <label class="lab">Commentaire<input id="pCom" value="${esc(s?s.com||"":"")}" placeholder="Ex. en vacances, plutôt le matin…" autocomplete="off"></label>
+    ${s?"":`<div class="ctl" style="margin-top:12px" role="group" aria-label="Activité">${PF.map(p=>`<label class="chkl"><input type="checkbox" data-pa="${p[0]}">${p[2].charAt(0).toUpperCase()+p[2].slice(1)}</label>`).join("")}</div>
+    <label class="chkl" style="margin-top:10px"><input type="checkbox" id="pRok" ${rok?"checked":""}>A déjà répondu (ROK) : placer dans le planning</label>`}
+    <p class="stat" id="edMsg" role="alert"></p>
+    <div class="foot"><button class="pri" data-psave>Enregistrer</button>${s?`<button data-pdel>Effacer définitivement</button>`:""}<span class="sp"></span><button data-edx>Fermer</button></div>`;
+  $("#ovl").hidden=false;$("#pPre").focus();
+}
+function savePers(){
+  const v=id=>$(id).value.trim(),pre=v("#pPre"),nom=v("#pNom"),name=[pre,nom].filter(Boolean).join(" "),say=t=>{$("#edMsg").textContent=t};
+  if(!name){say("Écris au moins un prénom.");return}
+  const same=stuBy(name),i=pers.i;
+  if(same&&same!==st.students[i]){say(`« ${name} » est déjà dans le tableau${same.arch?" (archivé) : cherche son nom et touche « Replacer dans le planning »":""}. Si c'est quelqu'un d'autre, ajoute une initiale.`);return}
+  const base={pre,tel:v("#pTel"),arr:v("#pArr"),com:v("#pCom")};
+  if(i!=null){const s=st.students[i];rename(s,name);Object.assign(s,base);if(isD(s.arr))setRec(s,s.arr.slice(0,4),{});closeEd();refresh();return}
+  const act=[...document.querySelectorAll("[data-pa]:checked")].map(c=>c.dataset.pa),rok=$("#pRok").checked;
+  if(rok&&!act.length){say("Choisis l'activité pour pouvoir placer un cours.");return}
+  const lvl=PF.find(p=>p[0]===(act[0]||"k"))[3],Y=(base.arr||todayD()).slice(0,4);
+  const s=migrateStu({name,...base,lvl,n:1,act,me:"",rok:rok?todayD():"",seq:1+Math.max(0,...st.students.map(x=>x.seq||0)),y:{[Y]:{}}});
+  st.students.unshift(s);closeEd();$("#bq").value="";$("#bf").value="all";yr=Y;$("#bmsg").innerHTML="";refresh();
+  if(rok)voir(0);else{showTab("base");const r=document.querySelector('[data-br="0"]');if(r)r.scrollIntoView({block:"center"})}
+}
+function delPers(){
+  const s=st.students[pers.i];
+  if(!confirm(`Effacer ${s.name} DÉFINITIVEMENT, du planning et du tableau ?\nC'est pour une erreur de saisie. Si la personne a juste terminé, utilise « Archiver ».`))return;
+  leavePlan(s);st.students.splice(pers.i,1);$("#bmsg").innerHTML="";closeEd();refresh();
+}
+// fichier ouvrable dans Excel ou Numbers
+async function exportBase(){
+  const T=v=>`"${String(v??"").replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,N=v=>String(Math.round((v||0)*100)/100).replace(".",","),D=v=>isD(v)?v.split("-").reverse().join("/"):v?"oui":"";
+  const tel=t=>{const n=String(t||"").replace(/[^0-9+]/g,"").replace(/^\+/,"00").replace(/^00(?:594|590|596|262|33)(\d{9})$/,"0$1");return n.length===10?n.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)$/,"$1 $2 $3 $4"):n.replace(/(\d{3})(?=\d)/g,"$1 ")};
+  const rows=st.students.filter(s=>inYear(s,yr)).sort(byArr).map((s,i)=>{const r=rec(s,yr);return[i+1,D(s.arr),T(s.pre||s.name),T(s.pre?s.name.slice(s.pre.length).trim():""),T(tel(s.tel)),D(s.me),D(s.rok),T(PF.filter(p=>(s.act||[]).includes(p[0])).map(p=>p[1]).join(" ")),N(r.lic),N(r.adh),N(r.ns),N(r.eur),N(totY(s,yr)),T(s.arch?"archivé":s.rok?"dans le planning":"en attente"),T(s.com)].join(";")});
+  const txt="\ufeff"+["N°;Arrivée;Prénom;Nom;Téléphone;ME;ROK;Activité;Licence (€);Adhésion (€);Séances;Payé séances (€);Total (€);État;Commentaire",...rows].join("\r\n");
+  await shareFile(new File([txt],`planniglisse-tableau-${yr}.csv`,{type:"text/csv"}),`Tableau ${yr}`);
+}
+// partage iPad, sinon téléchargement ; renvoie false si la personne annule
+async function shareFile(f,title){
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return true}catch(e){if(e.name==="AbortError")return false}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return true;
+}
+
 // ---- onglets
-const TABS=[["today","Aujourd'hui"],["week","Planning"],["stu","Élèves"],["msg","Messages"],["set","Réglages"]];
+const TABS=[["today","Aujourd'hui"],["week","Planning"],["stu","Élèves"],["base","Tableau"],["msg","Messages"],["set","Réglages"]];
 $("#tabs").innerHTML=TABS.map(([k,v])=>`<button data-tab="${k}" aria-selected="false">${v}${k==="msg"?`<span class="bd" hidden></span>`:""}</button>`).join("");
 function showTab(t,scroll){
   if(!TABS.some(x=>x[0]===t))t="today";
@@ -890,15 +1071,21 @@ document.addEventListener("change",e=>{
   if(d.ed){ed[d.ed]=d.ed==="lvl"||d.ed==="day"||d.ed==="lieu"?t.value:+t.value;if(d.ed==="lvl")drawEd();else edCheck();return}
   if(d.edn!=null){ed.names=t.checked?[...ed.names,d.edn]:ed.names.filter(n=>n!==d.edn);edCheck();return}
   if(d.pres!=null)return;
+  if(t.id==="by"){yr=t.value;renderBase();return}
+  if(t.id==="bf"){renderBase();return}
+  if(d.yn){ // sans redessiner le tableau, pour garder la case suivante active
+    const s=st.students[+d.i],r=rec(s,yr),v=Math.max(0,+t.value||0),tr=t.closest("tr"),o={[d.yn]:v};
+    if(d.yn==="ns"&&r.eur===r.ns*st.set.pSea&&(s.act||[]).some(a=>a!=="pf")){o.eur=v*st.set.pSea;tr.querySelector('[data-yn="eur"]').value=o.eur}
+    t.value=v;setRec(s,yr,o);tr.querySelector("[data-tot]").textContent=eur(totY(s,yr));renderBilan();save();return}
   const s=d.i!=null?st.students[+d.i]:null;
   if(d.av){const [dd,h]=d.av.split("-");s.av[dd]={...(s.av[dd]||{}),[h]:t.checked}}
   else if(d.step!=null){const dc=disc(s.lvl),j=+d.step,p=progOf(s,dc).filter(x=>x!==j);if(t.checked)p.push(j);s.prog={...(s.prog||{}),[dc]:p.sort((a,b)=>a-b)}}
   else if(d.k){
     const v=["name","lvl","tel","notes","dfrom","dto","com"].includes(d.k)?t.value.trim():Math.max(0,+t.value||0);
-    if(d.k==="name"){const old=s.name;if(!v){t.value=old;return}
-      st.locked.forEach(l=>l.names=l.names.map(n=>n===old?v:n));st.blocked.forEach(b=>{if(b.name===old)b.name=v});
-      for(const o of ["sent","conf"])st[o]=Object.fromEntries(Object.entries(st[o]).map(([k,x])=>{const a=k.split("|");if(a[3]===old)a[3]=v;return[a.join("|"),x]}));
-      if(openDet.has(old)){openDet.delete(old);openDet.add(v)}t.closest(".stu").querySelector(".det").dataset.det=v}
+    if(d.k==="name"){if(!rename(s,v))t.value=s.name;t.closest(".stu").querySelector(".det").dataset.det=s.name;save();run();return}
+    // le forfait payé dans la fiche compte aussi dans le Tableau de l'année
+    if(d.k==="paid"||d.k==="pack"){const f=d.k==="paid"?"eur":"ns";setRec(s,curY(),{[f]:Math.max(0,rec(s,curY())[f]+v-(s[d.k]||0))})}
+    if(d.k==="lvl"){const c=v.startsWith("wing")?"w":v==="pump"?"pf":"k";if(!(s.act||[]).includes(c)&&!(c==="k"&&(s.act||[]).includes("kf")))s.act=[...(s.act||[]),c]}
     s[d.k]=v;
     if(d.k==="lvl"){save();renderStudents();run();return}
   }
@@ -911,6 +1098,7 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="q")filterStu();
+  if(e.target.id==="bq")renderBase();
   if(e.target.id==="edQ"){const q=norm(e.target.value).trim();document.querySelectorAll("#edPick label").forEach(l=>l.hidden=!!q&&!l.dataset.n.includes(q))}
 });
 document.addEventListener("toggle",e=>{const t=e.target;if(t.classList&&t.classList.contains("det")){if(t.open)openDet.add(t.dataset.det);else openDet.delete(t.dataset.det)}},true);
@@ -919,13 +1107,23 @@ $("#ovl").addEventListener("click",e=>{if(e.target.id==="ovl")closeEd()});
 document.addEventListener("click",async e=>{
   const a=e.target.closest("a[data-wa]");
   if(a){const m=msgList[+a.dataset.wa];if(m){st.sent[m.key]=1;if(m.send==null)lockPlan(m.p);save();setTimeout(run,300)}return}
+  const rl=e.target.closest("a[data-rel]");
+  if(rl){const s=st.students[+rl.dataset.rel];s.rel=[...(s.rel||[]),todayD()];save();setTimeout(renderBase,300);return}
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
   if(d.tab){showTab(d.tab,true);return}
   if(d.go){showTab(d.go,true);return}
   if(d.edsave!=null){saveEd();return}
   if(d.eddel!=null){delEd();return}
   if(d.edx!=null){closeEd();return}
-  if(d.del!=null){const s=st.students[+d.del];if(!confirm(`Supprimer ${s.name} et toute sa fiche (forfait, paiements, progression) ?`))return;st.students.splice(+d.del,1);save();renderStudents();run()}
+  if(d.psave!=null){savePers();return}
+  if(d.pdel!=null){delPers();return}
+  if(d.arch!=null)archive(+d.arch);
+  else if(d.repl!=null)backToPlan(+d.repl);
+  else if(d.voir!=null)voir(+d.voir);
+  else if(d.pers!=null)openPers(+d.pers);
+  else if(d.tg)toggle(d.tg,+d.i);
+  else if(d.ac)toggleAct(d.ac,+d.i);
+  else if(d.bk!=null)$("#bkSave").click();
   else if(d.lock!=null){const p=plan[+d.lock];if(p.lock)st.locked.splice(p.li,1);else lockPlan(p);save();run()}
   else if(d.edit!=null)openEd(+d.edit);
   else if(d.rm!=null)rmLesson(+d.rm);
@@ -937,23 +1135,24 @@ document.addEventListener("click",async e=>{
   else if(d.fait!=null)fait(+d.fait);
   else if(d.undo!=null)undo(+d.undo);
   else if(d.stepok!=null){const s=stuBy(d.stepok),ns=s&&nextStep(s,d.dc);if(!ns)return;s.prog={...(s.prog||{}),[d.dc]:[...progOf(s,d.dc),ns.i].sort((a,b)=>a-b)};save();renderStudents();renderToday()}
-  else if(d.paidall!=null){const s=st.students[+d.paidall];s.paid=s.price||0;save();renderStudents();run()}
+  else if(d.paidall!=null){const s=st.students[+d.paidall];setRec(s,curY(),{eur:rec(s,curY()).eur+due(s)});s.paid=Math.max(s.paid||0,s.price||0);save();renderStudents();run()}
   else if(d.renew!=null){const s=st.students[+d.renew],nb=prompt(`Nouveau forfait pour ${s.name} : combien de cours ?`,s.pack||5);if(nb==null)return;const pr=prompt("Prix du forfait (€) ?",s.price||0);if(pr==null)return;
-    s.pack=Math.max(0,+nb||0);s.used=0;s.price=Math.max(0,+String(pr).replace(",",".")||0);s.paid=0;openDet.add(s.name);save();renderStudents();run()}
+    s.pack=Math.max(0,+nb||0);setRec(s,curY(),{ns:rec(s,curY()).ns+s.pack});s.used=0;s.price=Math.max(0,+String(pr).replace(",",".")||0);s.paid=0;openDet.add(s.name);save();renderStudents();run()}
   else if(d.sent!=null){const m=msgList[+d.sent];if(st.sent[m.key])delete st.sent[m.key];else{st.sent[m.key]=1;if(m.send==null)lockPlan(m.p)}save();run()}
   else if(d.copy!=null){try{await navigator.clipboard.writeText(msgList[+d.copy].txt);t.textContent="Copié !"}catch(err){t.textContent="Sélectionne le texte"}setTimeout(()=>{t.textContent="Copier"},2000)}
 });
 $("#refresh").onclick=load;
 $("#replan").onclick=run;
 $("#addLes").onclick=()=>openEd(null);
-$("#addStu").onclick=()=>{let nm="Nouvel élève",k=2;while(stuBy(nm))nm=`Nouvel élève ${k++}`;st.students.unshift(migrateStu({name:nm,lvl:"kite-deb",n:1}));$("#q").value="";$("#qf").value="all";save();renderStudents();run();const f=$("#students .nm");f.focus();f.select()};
+$("#addStu").onclick=()=>openPers(null,true);
+$("#addBase").onclick=()=>openPers(null,false);
+$("#expBase").onclick=exportBase;
 $("#bkSave").onclick=async()=>{
   save();const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const name=`planniglisse-sauvegarde-${day}.json`,txt=JSON.stringify({app:"planniglisse",v:1,date:d.toISOString(),data:st});
   const f=new File([txt],name,{type:"application/json"}),n=st.students.length;
-  const ok=()=>{$("#bkMsg").textContent=`Sauvegarde prête : ${n} élève${n>1?"s":""}, fichier « ${name} ».`};
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:"Sauvegarde Planni-gliss’"});ok();return}catch(e){if(e.name==="AbortError")return}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);ok()};
+  const ok=()=>{st.bk=todayD();save();renderBase();$("#bkMsg").textContent=`Sauvegarde prête : ${n} personne${n>1?"s":""}, fichier « ${name} ».`};
+  if(await shareFile(f,"Sauvegarde Planni-gliss’"))ok()};
 $("#bkLoad").onclick=()=>$("#bkFile").click();
 $("#bkFile").onchange=async e=>{
   const file=e.target.files[0];e.target.value="";if(!file)return;
@@ -964,7 +1163,7 @@ $("#bkFile").onchange=async e=>{
   if(!confirm(`Remplacer les données actuelles par la sauvegarde${when} (${n} élève${n>1?"s":""}) ?`))return;
   try{localStorage.setItem("kiteplan",JSON.stringify(d))}catch(x){$("#bkMsg").textContent="Impossible d'enregistrer la sauvegarde sur cet appareil.";return}
   location.reload()};
-$("#reset").onclick=()=>{if(!confirm("Effacer TOUS tes élèves, forfaits et réglages, et remettre les exemples ? C'est définitif."))return;st=clone(DEF);st.students=st.students.map(migrateStu);st.blocked=[];st.doneL=[];st.sent={};st.conf={};save();renderSettings();renderStudents();load()};
+$("#reset").onclick=()=>{if(!confirm("Effacer TOUS tes élèves, forfaits et réglages, et remettre les exemples ? C'est définitif."))return;st=clone(DEF);st.students=st.students.map(migrateStu);prepStus();st.blocked=[];st.doneL=[];st.sent={};st.conf={};save();renderSettings();renderStudents();load()};
 let tab0="today";try{tab0=localStorage.getItem("kiteplan.tab")||"today"}catch(e){}
 showTab(tab0);
 renderSettings();renderStudents();render();load();
