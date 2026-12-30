@@ -144,7 +144,7 @@ const rl=ms=>{const d=new Date(ms);return new Date(Date.UTC(d.getFullYear(),d.ge
 let st={side:"",tab:"",me:null,stu:[],slots:[],feed:[]},ses=null,sign="new",snap="";
 try{ses=JSON.parse(localStorage.getItem(SES))}catch(e){}
 const setSes=x=>{if(x)try{localStorage.setItem("planni.known","1")}catch(e){}ses=x&&{a:x.access_token,r:x.refresh_token,e:Date.now()+(x.expires_in||3600)*1e3,u:x.user.id};try{ses?localStorage.setItem(SES,JSON.stringify(ses)):localStorage.removeItem(SES)}catch(e){}};
-const MSG={NON_CONNECTE:"Reconnecte-toi.",DEJA_INSCRIT:"Ton compte existe déjà.",TELEPHONE:"Vérifie ton numéro de téléphone.",ACTIVITE:"Choisis au moins une activité.",PAS_INSCRIT:"Termine d’abord ton inscription.",INDISPONIBLE:"Ce créneau n’est plus disponible.",TROP_TARD:"Trop tard : c’est à moins de 24 h du cours.",NIVEAU:"Ce créneau n’est pas de ton niveau.",DEJA_RESERVE:"Tu as déjà réservé ce cours.",COMPLET:"Trop tard, quelqu’un a pris la dernière place.",PAS_ASSEZ:"Il ne reste plus assez de places pour vous tous. Choisis un nombre plus petit.",MEME_HEURE:"Tu as déjà un cours à cette heure-là.",
+const MSG={NON_CONNECTE:"Reconnecte-toi.",DEJA_INSCRIT:"Ton compte existe déjà.",TELEPHONE:"Vérifie ton numéro de téléphone.",ACTIVITE:"Choisis au moins une activité.",PAS_INSCRIT:"Termine d’abord ton inscription.",INDISPONIBLE:"Ce créneau n’est plus disponible.",TROP_TARD:"Trop tard : c’est à moins de 24 h du cours.",NIVEAU:"Ce créneau n’est pas de ton niveau.",DEJA_RESERVE:"Tu as déjà réservé ce cours.",COMPLET:"Trop tard, quelqu’un a pris la dernière place.",AJOUT_PLEIN:"Il n’y a pas assez de places. Touche « Modifier » pour augmenter le maximum.",SANS_COMPTE:"Cette personne n’a pas de compte.",AJOUT_DEJA:"Cette personne est déjà dans ce cours.",PAS_ASSEZ:"Il ne reste plus assez de places pour vous tous. Choisis un nombre plus petit.",MEME_HEURE:"Tu as déjà un cours à cette heure-là.",
  user_already_exists:"Il y a déjà un compte avec cet e-mail. Connecte-toi.",email_exists:"Il y a déjà un compte avec cet e-mail. Connecte-toi.",invalid_credentials:"E-mail ou mot de passe incorrect.",weak_password:"Mot de passe trop simple : mets au moins 8 caractères.",email_address_invalid:"Cet e-mail n’est pas valide.",validation_failed:"Vérifie ton e-mail.",email_not_confirmed:"Ton e-mail n’est pas encore confirmé.",over_request_rate_limit:"Trop d’essais. Attends quelques minutes.",over_email_send_rate_limit:"Trop d’inscriptions en même temps. Réessaie plus tard."};
 class Err extends Error{}
 async function req(path,o={},token){
@@ -306,7 +306,7 @@ function half(d,a,b,name,day){
  ${ss.length?`<div class="sess" style="--n:${n}">${ss.map(s=>{const sp=Math.min(n,Math.max(s.dur,3)),c=Math.min(new Date(s.t).getHours()-a,n-sp)+2;
   return `<div class="les ${s.lv==="pf"?"pf":""} ${s.cancel?"can":""}" style="grid-column:${c}/span ${sp}"><strong>${hrs(s)} · ${LV[s.lv].n}</strong>${s.cancel?`<b>Annulé : ${esc(s.cancel)}</b>`:free(s)}${s.place?`<div>Lieu : ${esc(s.place)}</div>`:""}
   ${s.ids.length?`<div class="row">${s.ids.map(i=>`<button data-a="wmsg" data-id="${s.id}" data-s="${i}" aria-label="Écrire à ${esc(stu(i).first)}, ${pers(s.q[i])}${s.sent?.[i]?", message déjà préparé":""}">💬 ${esc(stu(i).first)}${s.q[i]>1?` ×${s.q[i]}`:""}${s.sent?.[i]?" ✓":""}</button>`).join("")}</div>`:""}
-  ${s.cancel?"":`<div class="row"><button data-a="edit" data-id="${s.id}">Modifier</button><button data-a="cancel" data-id="${s.id}">Annuler</button></div>`}</div>`}).join("")}</div>`:""}
+  ${s.cancel?"":`<div class="row">${s.tk<s.cap?`<button data-a="add" data-id="${s.id}" aria-label="Ajouter quelqu’un, ${LV[s.lv].n}, ${fDay(s.t)}, ${hrs(s)}">+ Ajouter quelqu’un</button>`:""}<button data-a="edit" data-id="${s.id}">Modifier</button><button data-a="cancel" data-id="${s.id}">Annuler</button></div>`}</div>`}).join("")}</div>`:""}
  ${open?`<button class="add" data-a="new" data-d="${d}" data-h="${a===8?9:14}" aria-label="Ajouter un créneau, ${fDay(at(d,0))}, ${name.toLowerCase()}">+ Ajouter un créneau</button>`:""}</div>`}
 let q="";
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -333,7 +333,14 @@ function readF(){const f=new FormData($("#fs")),lv=f.get("lv")||"";return{lv,t:a
 function warn(){const o=readF(),x=wx?.[dayKey(o.t)+"T"+String(new Date(o.t).getHours()).padStart(2,"0")+":00"];
  $("#cond").textContent=x&&x.w!=null?`Prévu à ${fH(o.t)} : ${nds(x.w)} nds, rafales ${nds(x.g)}${x.r>=.1?`, pluie ${nf(x.r)} mm`:""}${x.wh!=null?`, vagues ${nf(x.wh)} m`:""}.`:"";
  const cl=live().find(s=>!s.cancel&&s.id!==ed.id&&s.t<end(o)&&o.t<end(s));
- $("#warn").textContent=o.t<=now()?"Cette heure est déjà passée.":[closed(o)?`C’est dans moins de ${lim()} : personne ne pourra réserver.`:"",cl?`Attention, tu as déjà ${LV[cl.lv].n.toLowerCase()} à ${hrs(cl)}.`:""].filter(Boolean).join(" ")}
+ $("#warn").textContent=o.t<=now()?"Cette heure est déjà passée.":[closed(o)?`C’est dans moins de ${lim()} : les clients ne pourront pas réserver eux-mêmes, mais toi tu peux ajouter quelqu’un.`:"",cl?`Attention, tu as déjà ${LV[cl.lv].n.toLowerCase()} à ${hrs(cl)}.`:""].filter(Boolean).join(" ")}
+/* ---------- le moniteur place quelqu'un lui-même ---------- */
+function mAdd(s){const l=st.stu.filter(m=>m.user_id&&!s.ids.includes(m.id)).sort((a,b)=>full(a).localeCompare(full(b),"fr"));
+ modal(`<h2>Ajouter quelqu’un</h2><p class="mut">${LV[s.lv].n} · ${fDay(s.t)}, ${hrs(s)}</p>
+ ${l.length?`<form id="fa" data-id="${s.id}"><label class="f">Élève<select name="stu" required><option value="">Choisis un élève</option>${l.map(m=>`<option value="${m.id}">${esc(full(m))}</option>`).join("")}</select></label>
+ <fieldset><legend>Combien de personnes ?</legend><div class="kinds">${Array.from({length:s.cap-s.tk},(_,i)=>`<label><input type="radio" name="qty" value="${i+1}" ${i?"":"checked"}>${pers(i+1)}</label>`).join("")}</div></fieldset>`:`<p>Tous tes élèves inscrits sont déjà dans ce cours.</p>`}
+ <div class="note"><p>Pas dans la liste ? Il faut d’abord créer un compte.</p><button type="button" data-a="msg" data-v="link">Lui envoyer le lien</button></div>
+ <div class="ft">${X("Retour")}${l.length?`<button class="pri">Ajouter au cours</button></div></form>`:"</div>"}`)}
 function mStu(id){const s=stu(id),b=live().filter(c=>c.ids.includes(id)&&!c.cancel);
  modal(`<h2>${esc(full(s))}</h2><p class="mut">${esc(s.tel)} · ${esc(s.mail)}</p><form id="ft" data-id="${id}">
  ${Object.keys(s.lv).map(a=>`<label class="f">Niveau ${ACT[a].toLowerCase()}<select name="lv_${a}">${FIRST[a]===""?`<option value="">À valider</option>`:""}${ofAct(a).map(k=>`<option value="${k}" ${k===s.lv[a]?"selected":""}>${LV[k].n}</option>`).join("")}</select></label>`).join("")}
@@ -412,6 +419,7 @@ const A={
  async out(){try{await req("/auth/v1/logout?scope=local",{m:"POST"},ses.a)}catch(e){}setSes(null);st={side:"",tab:"",me:null,stu:[],slots:[],feed:[]};snap="";sign="log";q="";render();scrollTo(0,0)},
  ask(d){const s=slot(+d.id);modal(`<h2>Réserver ce cours ?</h2><p><b>${LV[s.lv].n}</b><br>${fDay(s.t)}, ${hrs(s)}<br>${placeTxt(s)}</p><fieldset><legend>Combien de personnes font le cours ?</legend><div class="kinds">${Array.from({length:s.cap-s.tk},(_,i)=>`<label><input type="radio" name="qty" value="${i+1}" ${s.cap-s.tk===1?"checked":""}>${pers(i+1)}</label>`).join("")}</div></fieldset><p class="mut">${s.cap-s.tk===1?"Il ne reste qu’une place. ":""}Compte seulement ceux qui vont sur l’eau. Tu réserves pour tes 2 enfants ? Choisis 2 personnes.</p><p class="mut">Si vous ne pouvez plus venir, annule au moins ${lim()} avant pour laisser la place.</p><p id="qerr" class="dgr" role="alert"></p><div class="ft">${X("Retour")}<button class="pri" data-a="book" data-id="${s.id}">Je réserve</button></div>`)},
  async book(d){const id=+d.id,n=+$('[name=qty]:checked')?.value;if(!n)return void($("#qerr").textContent="Choisis le nombre de personnes.");close();if(await act(()=>rpc("book",{p_slot:id,p_qty:n}))){const s=slot(id);if(s)mOk(s)}},
+ add(d){const s=slot(+d.id);if(s)mAdd(s)},
  wmsg(d){const s=slot(+d.id);mWa(s,stu(d.s),d.v||(s.cancel?"no":"conf"))},
  wsent(d){act(()=>patch(eq(d.id,d.s),{sent:true}))},
  ics(d){const s=slot(+d.id),u=URL.createObjectURL(new Blob([icsOf(s)],{type:"text/calendar"})),a=document.createElement("a");a.href=u;a.download="cours-fo-kon-kite.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4);toast("Ouvre le fichier pour ajouter le cours à ton agenda.")},
@@ -461,6 +469,8 @@ document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target
   act(async()=>{if(!id)return void await db("slots",{m:"POST",b:row});
    if((await db("bookings?select=qty&slot_id=eq."+id)).reduce((a,b)=>a+b.qty,0)>row.cap)throw new Err("Il y a déjà plus d’inscrits que ça.");
    await patch("slots?id=eq."+id,row);if(old.t!==o.t||old.place!==o.place)await patch("bookings?slot_id=eq."+id,{sent:false})},id?"Créneau modifié.":"Créneau ouvert : les clients de ce niveau le voient.")}
+ if(F.id==="fa"){const id=+F.dataset.id,who=f.get("stu"),n=+f.get("qty");if(!who)return;close();
+  if(await act(()=>rpc("add_to",{p_slot:id,p_student:who,p_qty:n}),"Ajouté au cours.")){const s=slot(id),m=stu(who);if(s&&m)mWa(s,m,"conf")}}
  if(F.id==="ft"){const s=stu(F.dataset.id),lv={};for(const a in s.lv)lv[a]=f.get("lv_"+a);const n=k=>Math.max(0,Math.trunc(+f.get(k)||0));close();
   act(()=>patch("students?id=eq."+s.id,{lv,n:n("n"),paid:n("paid"),lic:!!f.get("lic"),adh:!!f.get("adh")}),"Fiche enregistrée.")}});
 (async()=>{
