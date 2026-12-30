@@ -41,6 +41,7 @@ jobs:
           mkdir -p _site
           cp index.html manifest.webmanifest _site/
           cp -r icons _site/
+          cp -r maquette _site/   # essai du système de réservation, faux clients
           [ -f arome.json ] && cp arome.json _site/ || echo "pas de arome.json cette fois"
 
       - uses: actions/upload-pages-artifact@v3
