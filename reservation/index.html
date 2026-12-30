@@ -63,6 +63,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0 0 16px}dt,dd{margi
 #list .stu{background:var(--e);border:1px solid var(--eb);border-left-width:9px;border-radius:8px;padding:11px 12px;margin-bottom:8px}.stu .tag{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
 .fe{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fe button{background:var(--e);border:2px solid var(--eb);padding:5px 12px;font-size:15px}.fe [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
 .es label{border-color:var(--eb)!important;background:var(--e)!important}.es label:has(:checked){outline:3px solid var(--ink);outline-offset:1px}
+.msgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-bottom:24px}.msgs button{text-align:left;padding:13px 15px;height:auto;white-space:normal}.msgs b,.msgs span{display:block}.msgs b{font-size:18px}.msgs span{font-weight:400;color:var(--mut);font-size:15px;margin-top:2px}
 .stu .n{flex:1 1 220px}.stu .n b{display:block;font-size:18px}
 .stu .tags{flex:1 1 260px;display:flex;flex-wrap:wrap;gap:6px}
 .roll{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex:1 1 100%}.roll b{flex:1 1 150px}
@@ -384,10 +385,39 @@ function mWel(m){const t=welTxt(m);
  modal(`<h2>Souhaiter la bienvenue à ${esc(m.first)}</h2><p class="mut">Tu peux changer le texte avant de l’envoyer.</p><textarea id="mt" style="min-height:300px" aria-label="Texte du message">${esc(t)}</textarea>
  <a class="wa" id="wl" data-a="welsent" data-s="${m.id}" href="${esc(waUrl(m,t))}" target="_blank" rel="noopener">Ouvrir dans WhatsApp</a>
  <div class="ft"><button data-a="copy">Copier</button>${X()}</div>`)}
-function mMsg(v){const l=live().filter(s=>!s.cancel&&!closed(s)&&s.tk<s.cap);
- const t=v==="link"?`Salut ! 🤙\n\nMerci d’avoir contacté le *club école Fo Kon Kite* !\n\nPour réserver tes cours, crée ton compte ici :\n👉 ${LINK}\n\n🔑 Pense bien à noter ton e-mail et ton mot de passe pour ne pas les oublier.\n\n${info()}`
- :`Salut à tous 🤙 Les créneaux de la semaine sont ouverts :\n\n${l.map(s=>`• ${fDay(s.t)}, ${hrs(s)} : ${LV[s.lv].n} (${s.cap-s.tk} place${s.cap-s.tk>1?"s":""})`).join("\n")||"(aucun créneau libre)"}\n\nPour réserver :\n${LINK}\n\nPremier arrivé, premier servi !`;
- modal(`<h2>${v==="link"?"Message pour un nouveau client":"Message pour le groupe"}</h2><p class="mut">Un seul message à envoyer sur WhatsApp.</p><textarea id="mt" aria-label="Texte du message">${esc(t)}</textarea><div class="ft">${X()}<button class="pri" data-a="copy">Copier</button></div>`)}
+const HI="Salut ! 🤙\n\nMerci d’avoir contacté le *club école Fo Kon Kite* !\n\n";
+const SIGN=`Pour réserver tes cours, crée ton compte ici :\n👉 ${LINK}\n\n🔑 Pense bien à noter ton e-mail et ton mot de passe pour ne pas les oublier.\n\n`;
+const steps=a=>ofAct(a).map(k=>`• ${LV[k].c?`*${LV[k].c}* : `:""}${LV[k].d}.`).join("\n");
+const grp=a=>{const l=LV[ofAct(a)[0]];return `👥 En petit groupe, ${l.cap} personnes maximum. Un cours dure ${l.dur} h.`};
+// réponses à quelqu’un qui demande des renseignements
+const ASK={
+ kite:()=>`${HI}Oui, on donne des cours de kite, et tu peux commencer même si tu n’en as jamais fait. 🪁\n\n🎓 *Comment se passent les cours ?*\n${steps("kite")}\n\n${grp("kite")}\n\n${SIGN}${info(["kite"])}`,
+ wing:()=>`${HI}Oui, on donne des cours de wing, et tu peux commencer même si tu n’en as jamais fait. 🪽\n\n🎓 *Comment se passent les cours ?*\n${steps("wing")}\n\n${grp("wing")}\n\n${SIGN}${info(["wing"])}`,
+ kf:()=>`${HI}Oui, on donne des cours de kitefoil.\n\n🎓 *C’est quoi ?*\nDu kite avec une planche qui vole au-dessus de l’eau. Il faut déjà savoir naviguer en kite. Dis-moi où tu en es, et je valide ton niveau avant ton premier cours.\n\n${grp("kf")}\n\n${SIGN}${info(["kf"])}`,
+ pf:()=>`${HI}Oui, on propose des séances de pumping foil.\n\n🎓 *C’est quoi ?*\nUne planche qui vole au-dessus de l’eau, sans voile : tu avances en pompant avec les jambes.\n\n👥 ${LV.pf.cap} personnes maximum. Une séance dure 1 h.\n\n${SIGN}${info(["pf"])}`,
+ all:()=>`${HI}Voici tout ce qu’on propose :\n\n🪁 *Kite*, dès le niveau débutant\n${steps("kite")}\n\n🪽 *Wing*, dès le niveau débutant\n${steps("wing")}\n\n🏄 *Kitefoil*\n${steps("kf")}\n\n🦵 *Pumping foil*\n${steps("pf")}\n\n${SIGN}${info()}`,
+ auto:()=>`${HI}Tu es déjà autonome ? On propose des *navigations surveillées* et de la *location de matériel*.\n\nDis-moi :\n• ce que tu pratiques (kite, wing ou kitefoil)\n• ton niveau\n• quand tu voudrais venir\n\nEt je te réponds ici. À bientôt sur l’eau ! 🌊`};
+const weekTxt=()=>{const l=live().filter(s=>!s.cancel&&!closed(s)&&s.tk<s.cap);
+ return `Salut à tous 🤙 Les créneaux de la semaine sont ouverts :\n\n${l.map(s=>`• ${fDay(s.t)}, ${hrs(s)} : ${LV[s.lv].n} (${s.cap-s.tk} place${s.cap-s.tk>1?"s":""})`).join("\n")||"(aucun créneau libre)"}\n\nPour réserver :\n${LINK}\n\nPremier arrivé, premier servi !`};
+// tous les messages prêts : [titre, quand l’utiliser, texte]
+const TXT={
+ kite:["Demande de cours de kite","Tout est dedans : les cours, les prix, comment réserver",ASK.kite],
+ wing:["Demande de cours de wing","Tout est dedans : les cours, les prix, comment réserver",ASK.wing],
+ kf:["Demande de kitefoil","Avec une question sur le niveau",ASK.kf],
+ pf:["Demande de pumping foil","Les prix se voient en privé",ASK.pf],
+ all:["Ne sait pas quoi choisir","Toutes les activités dans un seul message",ASK.all],
+ auto:["Sait déjà naviguer","Navigation surveillée et location de matériel",ASK.auto],
+ link:["Veut s’inscrire","Le lien, les règles et les prix",()=>`${HI}${SIGN}${info()}`],
+ last:["Veut un cours au dernier moment",`À moins de ${LIMIT} h du cours, c’est toi qui l’ajoutes`,()=>`Salut ! 🤙\n\nLes réservations ferment ${lim()} avant le cours, mais je peux encore t’ajouter moi-même s’il reste de la place.\n\n1. Crée ton compte ici :\n👉 ${LINK}\n2. Écris-moi quand c’est fait, avec le nombre de personnes qui font le cours.\n3. Je t’ajoute, et tu verras ton cours dans « Mes cours ».\n\n30 minutes avant, je te dis s’il est maintenu ou annulé selon la météo. 🌊`],
+ lic:["Infos pour la licence","Date de naissance et adresse",()=>`Salut ! 🤙\n\nPour faire ta licence, il me manque :\n• ta date de naissance\n• ton adresse postale\n\nLa licence coûte ${PRIX.lic} € pour l’année. Tu peux m’envoyer tout ça ici. Merci ! 🌊`],
+ back:["N’a pas donné suite","Un petit mot pour relancer",()=>`Salut ! 🤙\n\nTu m’avais contacté pour des cours. Ça te dit toujours ?\n\nLes créneaux ouverts sont ici :\n👉 ${LINK}\n\nSi tu as une question, écris-moi. À bientôt sur l’eau ! 🌊`],
+ week:["Les créneaux de la semaine","La liste se remplit toute seule avec les places libres",weekTxt]};
+const MGR=[["Quelqu’un te contacte",["kite","wing","kf","pf","all","auto"]],["Pour l’inscription",["link","last","lic","back"]],["Pour le groupe WhatsApp",["week"]]];
+const vMsg=()=>`<h2>Messages</h2><p class="mut">Choisis un message, change ce que tu veux, puis envoie-le.</p>${MGR.map(([t,l])=>`<h3>${t}</h3><div class="msgs">${l.map(k=>`<button data-a="msg" data-v="${k}"><b>${TXT[k][0]}</b><span>${TXT[k][1]}</span></button>`).join("")}</div>`).join("")}`;
+function mMsg(v){const t=TXT[v][2]();
+ modal(`<h2>${TXT[v][0]}</h2><p class="mut">Tu peux changer le texte. Dans WhatsApp, tu choisis ensuite à qui l’envoyer.</p><textarea id="mt" style="min-height:300px" aria-label="Texte du message">${esc(t)}</textarea>
+ <a class="wa" id="wl" href="${esc(waUrl({},t))}" target="_blank" rel="noopener">Ouvrir dans WhatsApp</a>
+ <div class="ft"><button data-a="copy">Copier</button>${X()}</div>`)}
 
 /* ---------- message WhatsApp à un élève, depuis son nom sur le cours ---------- */
 function waTxt(s,m,v){const n=LV[s.lv].n.toLowerCase(),lieu=s.place?`\n📍 ${s.place}`:"",x=wx?.[dayKey(s.t)+"T"+String(new Date(s.t).getHours()).padStart(2,"0")+":00"];
@@ -431,11 +461,11 @@ function icsOf(s){const z=ms=>{const d=new Date(ms);return new Date(Date.UTC(d.g
 function render(){
  const c=st.side==="cli",ad=st.side==="mono";
  $("#sub").textContent=ad?"Espace moniteur":"Fo Kon Kite · réserve ton cours";
- const T=c?[["slots","Créneaux"],["mine","Mes cours",myL().length],["me","Mon compte"]]:ad?[["week","Créneaux",past().length],["stus","Élèves",st.stu.filter(s=>Object.values(s.lv).includes("")).length]]:[];
+ const T=c?[["slots","Créneaux"],["mine","Mes cours",myL().length],["me","Mon compte"]]:ad?[["week","Créneaux",past().length],["stus","Élèves",st.stu.filter(s=>Object.values(s.lv).includes("")).length],["msgs","Messages"]]:[];
  if(T.length&&!T.some(t=>t[0]===st.tab))st.tab=T[0][0];
  $("#nav").hidden=!T.length;$("#nav").innerHTML=T.map(t=>`<button data-a="tab" data-v="${t[0]}" ${t[0]===st.tab?'aria-current="page"':""}>${t[1]}${t[2]?`<i>${t[2]}</i>`:""}</button>`).join("");
- $("#main").className=T.length&&st.tab==="slots"?"wk1":T.length&&st.tab==="week"?"wide":T.length&&st.tab==="stus"?"":"cli";
- $("#main").innerHTML=T.length?({slots:vSlots,mine:vMine,me:vMe,week:vWeek,stus:vStu})[st.tab]():vSign();
+ $("#main").className=T.length&&st.tab==="slots"?"wk1":T.length&&st.tab==="week"?"wide":T.length&&(st.tab==="stus"||st.tab==="msgs")?"":"cli";
+ $("#main").innerHTML=T.length?({slots:vSlots,mine:vMine,me:vMe,week:vWeek,stus:vStu,msgs:vMsg})[st.tab]():vSign();
  if(ad&&!wx&&!wxErr&&!wxOn){wxOn=true;loadWx()}}
 let wxOn=false;
 const eq=(d,s)=>`bookings?slot_id=eq.${d}&student_id=eq.${s}`;
@@ -475,7 +505,7 @@ const A={
 document.addEventListener("click",e=>{if(e.target.classList.contains("ovl"))return close();const b=e.target.closest("[data-a]");if(b)A[b.dataset.a](b.dataset)});
 document.addEventListener("keydown",e=>{if(!$("#modal").firstChild)return;if(e.key==="Escape")return close();
  if(e.key==="Tab"){const f=[...$(".box").querySelectorAll("button,input,select,textarea")],a=f[0],z=f[f.length-1];if(e.shiftKey&&(document.activeElement===a||document.activeElement===$(".box"))){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
-document.addEventListener("input",e=>{if(e.target.id==="mt"&&$("#wl"))$("#wl").href=waUrl(stu($("#wl").dataset.s),e.target.value);if(e.target.id==="q"){q=e.target.value;$("#list").innerHTML=stuList()}});
+document.addEventListener("input",e=>{if(e.target.id==="mt"&&$("#wl"))$("#wl").href=waUrl(stu($("#wl").dataset.s)||{},e.target.value);if(e.target.id==="q"){q=e.target.value;$("#list").innerHTML=stuList()}});
 document.addEventListener("change",e=>{const t=e.target;
  if(t.form?.id==="fs"){if(t.name==="lv"&&!ed.id){t.form.cap.value=LV[t.value].cap}warn()}});
 document.addEventListener("submit",async e=>{e.preventDefault();const F=e.target,f=new FormData(F);
