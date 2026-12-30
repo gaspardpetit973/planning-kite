@@ -191,6 +191,15 @@ async function sync(){
  if(busy||!ses||document.hidden||$("#modal").firstChild||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName))return;
  try{await pull();const j=JSON.stringify(st);if(j!==snap&&!busy&&!$("#modal").firstChild){snap=j;const y=scrollY;render();scrollTo(0,y)}}catch(e){if(!ses)render()}}
 setInterval(sync,3e4);document.addEventListener("visibilitychange",sync);
+// mise à jour : __VER__ est remplacé à la publication ; si la page en ligne a changé, on recharge (jamais pendant une saisie)
+const VER="__VER__";let verT=0;
+async function upd(){
+ if(document.hidden||Date.now()-verT<6e4)return;verT=Date.now();
+ try{const r=await fetch(location.pathname,{cache:"reload"});if(!r.ok)return;const v=(await r.text()).match(/const VER="([^"]+)"/)?.[1];
+  if(!v||v===VER||sessionStorage.getItem("planni.ver")===v)return;
+  if(busy||$("#modal").firstChild||[...document.querySelectorAll("#main input:not([type=checkbox])")].some(i=>i.value)){verT=0;return}
+  sessionStorage.setItem("planni.ver",v);location.reload()}catch(e){}}
+setInterval(upd,3e4);document.addEventListener("visibilitychange",upd);setTimeout(upd,3e3);
 const stu=id=>st.stu.find(s=>s.id===id),slot=id=>st.slots.find(s=>s.id===id),me=()=>stu(st.me),full=s=>`${s.first} ${s.last}`;
 const closed=s=>now()>s.t-LIMIT*H;
 const live=()=>st.slots.filter(s=>end(s)>now()&&s.t<at(DAYS+1,0)).sort((a,b)=>a.t-b.t);
