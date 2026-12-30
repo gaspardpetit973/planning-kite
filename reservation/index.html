@@ -46,8 +46,8 @@ label.f small{font-weight:400;color:var(--mut)}
 .chk input{width:22px;height:22px;min-height:0;margin:0;flex:none}.chk:has(input:checked){background:var(--go2);border-color:var(--go)}
 fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0}
 .day{border-top:1px solid var(--line);padding:12px 0 4px}.day h3{margin:0 0 8px}
-.slot{border:1px solid var(--line);border-left:5px solid var(--kite);background:var(--card);border-radius:8px;padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
-.slot.pf{border-left-color:var(--pump)}.slot.off{opacity:.72;border-left-color:var(--mut)}.slot.can{border-left-color:var(--bad)}
+.slot{border:1px solid var(--line);border-left:7px solid var(--a);background:var(--card);border-radius:8px;padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.slot.off{opacity:.72;border-left-color:var(--mut)}.slot.can{border-left-color:var(--bad)}
 .slot .t{flex:1 1 210px}.slot .t strong{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif}.slot .t span{display:block}
 .slot .who{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
 .who button{min-height:40px;padding:4px 12px;font-weight:500;background:var(--bg)}
@@ -80,7 +80,10 @@ main.wide{max-width:1400px;padding-left:max(16px,2.5vw);padding-right:max(16px,2
 .cell{background:var(--no)}.ar{display:inline-block;font-size:12px}.cell.c-k{background:var(--go2)}.cell.c-w{background:color-mix(in srgb,var(--mid) 55%,var(--bg))}.cell.c-x{background:color-mix(in srgb,var(--bad) 18%,var(--bg))}.cell.c-p{background:var(--pc)}
 .sk{background:color-mix(in srgb,var(--mut) calc(var(--c)*38%),var(--bg));font-size:12px}.sk span{display:block}.sk .storm{color:var(--bad);font-weight:700}
 .td.h{background:var(--hi)}.td.l{background:var(--lo)}.wv{background:var(--card);border:1px solid var(--line);color:var(--wv)}
-.les{border-radius:8px;padding:9px 11px;background:#0a4a6e;color:#fff;font-size:15px;line-height:1.35;border-left:5px solid var(--kite)}.les.pf{background:#4b3a8f}.les.can{background:#5d6a72;border-left-color:#fff}
+/* une couleur par activité */
+.a-kite{--a:#b0470b}.a-wing{--a:#0b5fa5}.a-kf{--a:#a8195f}.a-pf{--a:#5a3fb0}
+.ac{display:inline-block;background:var(--a);color:#fff;border-radius:6px;padding:2px 9px;font-weight:600;font-size:15px;line-height:1.35}.dot{background:var(--a)}
+.les{border-radius:8px;padding:9px 11px;background:var(--a);color:#fff;font-size:15px;line-height:1.35}.les.can{background:#5d6a72;border-left:7px solid var(--a)}.les .pill{border:1px solid #ffffffa6}
 .les strong{display:block;font:700 20px/1.15 "Barlow Condensed",sans-serif;margin-bottom:4px}.les .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .les button{min-height:38px;padding:3px 11px;font-size:14px;background:#ffffff22;color:#fff;border-color:#ffffff66}
 .add{width:100%;margin-top:8px;border:2px dashed var(--kite);background:none}
@@ -93,7 +96,7 @@ main.wk1{max-width:1100px}
 .ap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .oth{font-size:14px;line-height:1.3;color:var(--mut);background:var(--no);border-radius:6px;padding:6px 8px;margin-bottom:6px}
 .my{border:2px solid var(--go);background:var(--go2);border-radius:8px;padding:9px 10px;margin-bottom:8px;line-height:1.3;font-weight:600}
-.my strong{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}.my .pill,.my .tag{margin-top:6px;font-size:14px;padding:2px 9px;white-space:normal}.my button{width:100%;margin-top:8px;padding:8px 4px}.my .mut{display:block;font-size:14px;margin-top:4px}
+.my .ac{display:block;margin:4px 0;font-size:14px}.my.got .ac{border:1px solid #ffffffa6}.kinds label[class]{border-left:9px solid var(--a)}.oth{border-left:5px solid var(--a)}.my strong{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif}.my .pill,.my .tag{margin-top:6px;font-size:14px;padding:2px 9px;white-space:normal}.my button{width:100%;margin-top:8px;padding:8px 4px}.my .mut{display:block;font-size:14px;margin-top:4px}
 .my.got{background:#187a43;border-color:#187a43;color:#fff}.my.gone{background:none;border-color:var(--line)}
 .kg{background:var(--go2);border:2px solid var(--go)}.kb{background:#187a43}.ko{background:var(--no);border:1px solid var(--line)}
 body.busy{cursor:progress}body.busy button{pointer-events:none}
@@ -211,13 +214,14 @@ const lim=()=>LIMIT+" h";
 const byDay=(l,f)=>{const g={};l.forEach(s=>(g[dayKey(s.t)]??=[]).push(s));return Object.values(g).map(a=>`<section class="day"><h3>${fDay(a[0].t)}</h3>${a.map(f).join("")}</section>`).join("")};
 const free=s=>{const n=s.cap-s.tk;return n<=0?`<span class="pill full">${s.tk}/${s.cap} complet</span>`:`<span class="pill">${s.tk}/${s.cap} · reste ${n} place${n>1?"s":""}</span>`};
 const placeTxt=s=>s.place?`Lieu : ${esc(s.place)}`:"Lieu : à préciser";
-const cls=s=>`slot ${s.lv==="pf"?"pf":""} ${s.cancel?"can":""}`;
+const aC=k=>"a-"+LV[k].a,chip=k=>`<span class="ac ${aC(k)}">${LV[k].n}</span>`,legA=()=>Object.entries(ACT).map(([a,t])=>`<span><i class="dot a-${a}"></i>${t}</span>`).join("");
+const cls=s=>`slot ${aC(s.lv)} ${s.cancel?"can":""}`;
 
 /* ---------- à quoi correspond chaque niveau ---------- */
 const bLv=`<button type="button" data-a="lvs">C’est quoi les niveaux ?</button>`;
 function mLvs(){const my=st.side==="cli"?Object.values(me().lv):[];
  modal(`<h2>Les niveaux</h2><p class="mut">On commence par l’initiation, puis on avance étape par étape. C’est le moniteur qui te fait passer au niveau suivant.</p>
- ${Object.entries(ACT).map(([a,t])=>`<h3>${t}</h3><ol class="lvs">${ofAct(a).map(k=>`<li class="${my.includes(k)?"on":""}">${LV[k].c?`<span class="mut">${LV[k].c}</span><br>`:""}<b>${LV[k].n}</b>${my.includes(k)?`<span class="tag g">Ton niveau</span>`:""}<br>${LV[k].d}.</li>`).join("")}</ol>`).join("")}
+ ${Object.entries(ACT).map(([a,t])=>`<h3><span class="ac a-${a}">${t}</span></h3><ol class="lvs">${ofAct(a).map(k=>`<li class="${my.includes(k)?"on":""}">${LV[k].c?`<span class="mut">${LV[k].c}</span><br>`:""}<b>${LV[k].n}</b>${my.includes(k)?`<span class="tag g">Ton niveau</span>`:""}<br>${LV[k].d}.</li>`).join("")}</ol>`).join("")}
  <p class="mut">Tu as déjà pris des cours ailleurs ? Dis-le au moniteur, il réglera ton niveau.</p><div class="ft">${X("Fermer")}</div>`)}
 
 /* ---------- côté client ---------- */
@@ -237,14 +241,14 @@ function vSlots(){
  const m=me(),lv=Object.values(m.lv).filter(Boolean),l=live().filter(s=>!s.cancel||s.ids.includes(m.id));
  const wait=Object.entries(m.lv).filter(e=>!e[1]).map(e=>ACT[e[0]]);
  const card=s=>{const mine=s.ids.includes(m.id),ok=lv.includes(s.lv),f=s.tk>=s.cap,n=LV[s.lv].n;
-  if(!ok&&!mine)return `<div class="oth"><b>${hrs(s)}</b> ${n}<br>${f?"complet":`${s.tk}/${s.cap}`}</div>`;
-  if(s.cancel)return `<div class="my gone"><strong>${hrs(s)}</strong>${n}<span class="tag r">Annulé : ${esc(s.cancel)}</span></div>`;
-  if(mine)return `<div class="my got"><b>✅ Ton cours</b><strong>${hrs(s)}</strong>${n}<br>${pers(s.q[m.id])}${s.place?`<br>${esc(s.place)}`:""}</div>`;
+  if(!ok&&!mine)return `<div class="oth ${aC(s.lv)}"><b>${hrs(s)}</b> ${n}<br>${f?"complet":`${s.tk}/${s.cap}`}</div>`;
+  if(s.cancel)return `<div class="my gone"><strong>${hrs(s)}</strong>${chip(s.lv)}<span class="tag r">Annulé : ${esc(s.cancel)}</span></div>`;
+  if(mine)return `<div class="my got"><b>✅ Ton cours</b><strong>${hrs(s)}</strong>${chip(s.lv)}${pers(s.q[m.id])}${s.place?`<br>${esc(s.place)}`:""}</div>`;
   const c=closed(s);
-  return `<div class="my ${f||c?"gone":""}"><strong>${hrs(s)}</strong>${n}${s.place?`<br>${esc(s.place)}`:""}${free(s)}${f?"":c?`<span class="mut">Trop tard pour réserver</span>`:`<button class="pri" data-a="ask" data-id="${s.id}" aria-label="Réserver ${n}, ${fDay(s.t)}, ${hrs(s)}">Réserver</button>`}</div>`};
+  return `<div class="my ${f||c?"gone":""}"><strong>${hrs(s)}</strong>${chip(s.lv)}${s.place?`${esc(s.place)}<br>`:""}${free(s)}${f?"":c?`<span class="mut">Trop tard pour réserver</span>`:`<button class="pri" data-a="ask" data-id="${s.id}" aria-label="Réserver ${n}, ${fDay(s.t)}, ${hrs(s)}">Réserver</button>`}</div>`};
  const can=l.filter(s=>lv.includes(s.lv)&&!s.cancel&&!s.ids.includes(m.id)&&!closed(s)&&s.tk<s.cap).length;
  return `<h2>Salut ${esc(m.first)} !</h2>${lv.length?`<ul class="nv">${lv.map(k=>`<li><b>${LV[k].n}</b>${LV[k].c?` (${LV[k].c})`:""} : ${LV[k].d}.</li>`).join("")}</ul>`:""}<div class="bar">${bLv}</div><p class="mut">${can?`Tu peux prendre ${can} créneau${can>1?"x":""}`:"Aucun autre créneau libre pour toi en ce moment"}. Réservation jusqu’à ${lim()} avant.</p>
- <div class="legend"><span><i class="kg"></i>Pour toi</span><span><i class="kb"></i>✅ Réservé par toi</span><span><i class="ko"></i>Autres niveaux</span></div>
+ <div class="legend"><span><i class="kg"></i>Pour toi</span><span><i class="kb"></i>✅ Réservé par toi</span><span><i class="ko"></i>Autres niveaux</span></div><div class="legend">${legA()}</div>
  ${wait.length?`<div class="note"><p><b>${wait.join(", ")}</b> : le moniteur doit d’abord valider ton niveau.</p></div>`:""}
  <div class="wk">${Array.from({length:DAYS+1},(_,d)=>{const day=l.filter(s=>dayKey(s.t)===dayKey(at(d,0)));if(!d&&!day.length)return"";
   const col=(t,am)=>{const x=day.filter(s=>(new Date(s.t).getHours()<13)===am);return `<div><h4>${t}</h4>${x.map(card).join("")||`<span class="mut" aria-label="aucun créneau">–</span>`}</div>`};
@@ -263,7 +267,7 @@ function vWeek(){
  <div class="bar"><button data-a="msg" data-v="week">Message « créneaux ouverts »</button><button data-a="msg" data-v="link">Message pour un nouveau client</button></div>
  ${st.feed.length?`<div class="note good"><p><b>Quoi de neuf</b></p>${st.feed.slice(0,3).map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:""}
  ${pa.length?`<h3>Cours finis : qui est venu ?</h3>${pa.map(s=>`<div class="${cls(s)}"><div class="t"><strong>${hrs(s)} · ${LV[s.lv].n}</strong><span class="mut">${fDay(s.t)}</span></div>${s.ids.filter(i=>!s.roll[i]).map(i=>`<div class="roll"><b>${esc(full(stu(i)))}${s.q[i]>1?` · ${pers(s.q[i])}`:""}</b><button data-a="roll" data-id="${s.id}" data-s="${i}" data-v="ok">✅ Présent</button><button data-a="roll" data-id="${s.id}" data-s="${i}" data-v="abs">Absent</button></div>`).join("")}</div>`).join("")}`:""}
- <h3>Planning</h3><div class="legend">${[["var(--go2)","Bon pour débuter"],["color-mix(in srgb,var(--mid) 55%,var(--bg))","Vent plus fort : niveaux avancés"],["var(--pc)","Peu de vent : pumping foil"],["color-mix(in srgb,var(--bad) 18%,var(--bg))","Dangereux"],["var(--hi)","Marée haute"],["var(--lo)","Marée basse"]].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>
+ <h3>Planning</h3><div class="legend">${legA()}</div><div class="legend">${[["var(--go2)","Bon pour débuter"],["color-mix(in srgb,var(--mid) 55%,var(--bg))","Vent plus fort : niveaux avancés"],["var(--pc)","Peu de vent : pumping foil"],["color-mix(in srgb,var(--bad) 18%,var(--bg))","Dangereux"],["var(--hi)","Marée haute"],["var(--lo)","Marée basse"]].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>
  ${wxErr?`<div class="note bad"><p>Météo indisponible pour le moment. <button data-a="wx">Réessayer</button></p></div>`:!wx?`<p class="mut">Chargement de la météo…</p>`:""}
  ${Array.from({length:DAYS+1},(_,d)=>dayBoard(d,l)).join("")}`}
 
@@ -313,7 +317,7 @@ function half(d,a,b,name,day){
  ${row("Marée<br>m",h=>{const t=at(d,h)+H/2,v=tideAt(t);return v==null?`<div class="td">–</div>`:`<div class="td ${v>=0?"h":"l"}"><b>${sg(v)}</b>${(tideAt(t+H/2)??v)>(tideAt(t-H/2)??v)?"↗":"↘"}</div>`})}
  ${row("Vagues<br>m · s",h=>{const x=hx(d,h);return x?.wh==null?`<div class="wv">–</div>`:`<div class="wv"><b>${nf(x.wh)}</b>${Math.round(x.wp)}s</div>`})}`:""}
  ${ss.length?`<div class="sess" style="--n:${n}">${ss.map(s=>{const sp=Math.min(n,Math.max(s.dur,3)),c=Math.min(new Date(s.t).getHours()-a,n-sp)+2;
-  return `<div class="les ${s.lv==="pf"?"pf":""} ${s.cancel?"can":""}" style="grid-column:${c}/span ${sp}"><strong>${hrs(s)} · ${LV[s.lv].n}</strong>${s.cancel?`<b>Annulé : ${esc(s.cancel)}</b>`:free(s)}${s.place?`<div>Lieu : ${esc(s.place)}</div>`:""}
+  return `<div class="les ${aC(s.lv)} ${s.cancel?"can":""}" style="grid-column:${c}/span ${sp}"><strong>${hrs(s)} · ${LV[s.lv].n}</strong>${s.cancel?`<b>Annulé : ${esc(s.cancel)}</b>`:free(s)}${s.place?`<div>Lieu : ${esc(s.place)}</div>`:""}
   ${s.ids.length?`<div class="row">${s.ids.map(i=>`<button data-a="wmsg" data-id="${s.id}" data-s="${i}" aria-label="Écrire à ${esc(stu(i).first)}, ${pers(s.q[i])}${s.sent?.[i]?", message déjà préparé":""}">💬 ${esc(stu(i).first)}${s.q[i]>1?` ×${s.q[i]}`:""}${s.sent?.[i]?" ✓":""}</button>`).join("")}</div>`:""}
   ${s.cancel?"":`<div class="row">${s.tk<s.cap?`<button data-a="add" data-id="${s.id}" aria-label="Ajouter quelqu’un, ${LV[s.lv].n}, ${fDay(s.t)}, ${hrs(s)}">+ Ajouter quelqu’un</button>`:""}<button data-a="edit" data-id="${s.id}">Modifier</button><button data-a="cancel" data-id="${s.id}">Annuler</button></div>`}</div>`}).join("")}</div>`:""}
  ${open?`<button class="add" data-a="new" data-d="${d}" data-h="${a===8?9:14}" aria-label="Ajouter un créneau, ${fDay(at(d,0))}, ${name.toLowerCase()}">+ Ajouter un créneau</button>`:""}</div>`}
@@ -332,7 +336,7 @@ const X=(t="Fermer")=>`<button type="button" data-a="close">${t}</button>`;
 let ed=null;
 function mSlot(o){ed=o;const hh=new Date(o.t).getHours();
  modal(`<h2>${o.id?"Modifier le créneau":"Ajouter un créneau"}</h2><form id="fs">
- <fieldset><legend>Quel cours ?</legend><div class="kinds">${Object.entries(LV).map(([k,v])=>`<label><input type="radio" name="lv" value="${k}" required ${k===o.lv?"checked":""} ${o.id&&o.ids.length&&k!==o.lv?"disabled":""}>${v.n}</label>`).join("")}</div></fieldset>
+ <fieldset><legend>Quel cours ?</legend><div class="kinds">${Object.entries(LV).map(([k,v])=>`<label class="${aC(k)}"><input type="radio" name="lv" value="${k}" required ${k===o.lv?"checked":""} ${o.id&&o.ids.length&&k!==o.lv?"disabled":""}>${v.n}</label>`).join("")}</div></fieldset>
  <label class="f">Jour<select name="d">${Array.from({length:DAYS+1},(_,d)=>`<option value="${d}" ${dayKey(at(d,0))===dayKey(o.t)?"selected":""}>${fDay(at(d,0))}</option>`).join("")}</select></label>
  <div class="two"><label class="f">Début<select name="h">${[8,9,10,11,12,13,14,15,16,17].map(h=>`<option ${h===hh?"selected":""} value="${h}">${h}h</option>`).join("")}</select></label>
  <label class="f">Personnes maximum<select name="cap">${[1,2,3,4,5,6].map(n=>`<option ${n===o.cap?"selected":""} ${n<(o.tk||0)?"disabled":""}>${n}</option>`).join("")}</select></label></div>
@@ -401,7 +405,7 @@ function mWa(s,m,v){const t=waTxt(s,m,v);
 
 /* ---------- confirmation : écran et agenda ---------- */
 const fWhen=ms=>`${fDay(ms).toLowerCase()} à ${hm(ms)}`;
-const recap=s=>`<div class="rc"><strong>${LV[s.lv].n}</strong><b>${fDay(s.t)}</b><b>${hrs(s)}</b><b>${pers(s.q[st.me])}</b><span>${placeTxt(s)}</span></div>`;
+const recap=s=>`<div class="rc"><p>${chip(s.lv)}</p><b>${fDay(s.t)}</b><b>${hrs(s)}</b><b>${pers(s.q[st.me])}</b><span>${placeTxt(s)}</span></div>`;
 function mOk(s){const m=me();
  modal(`<div class="okp"><div class="ck" aria-hidden="true">✓</div><h2>C’est réservé !</h2><p>À bientôt sur l’eau, ${esc(m.first)} 🤙</p></div>${recap(s)}
  <p class="mut">Tu retrouves ton cours dans « Mes cours ». Un empêchement ? Annule avant le ${fWhen(s.t-LIMIT*H)}. Le moniteur t’écrira sur WhatsApp pour te dire s’il est maintenu selon la météo.</p>
@@ -426,7 +430,7 @@ const A={
  tab(d){st.tab=d.v;render();scrollTo(0,0);sync()},close,
  sgn(d){sign=d.v;render()},
  async out(){try{await req("/auth/v1/logout?scope=local",{m:"POST"},ses.a)}catch(e){}setSes(null);st={side:"",tab:"",me:null,stu:[],slots:[],feed:[]};snap="";sign="log";q="";render();scrollTo(0,0)},
- ask(d){const s=slot(+d.id);modal(`<h2>Réserver ce cours ?</h2><p><b>${LV[s.lv].n}</b><br>${fDay(s.t)}, ${hrs(s)}<br>${placeTxt(s)}</p><div class="note"><p>${dLv(s.lv)}</p></div><fieldset><legend>Combien de personnes font le cours ?</legend><div class="kinds">${Array.from({length:s.cap-s.tk},(_,i)=>`<label><input type="radio" name="qty" value="${i+1}" ${s.cap-s.tk===1?"checked":""}>${pers(i+1)}</label>`).join("")}</div></fieldset><p class="mut">${s.cap-s.tk===1?"Il ne reste qu’une place. ":""}Compte seulement ceux qui vont sur l’eau. Tu réserves pour tes 2 enfants ? Choisis 2 personnes.</p><p class="mut">Si vous ne pouvez plus venir, annule au moins ${lim()} avant pour laisser la place.</p><p id="qerr" class="dgr" role="alert"></p><div class="ft">${X("Retour")}<button class="pri" data-a="book" data-id="${s.id}">Je réserve</button></div>`)},
+ ask(d){const s=slot(+d.id);modal(`<h2>Réserver ce cours ?</h2><p>${chip(s.lv)}<br>${fDay(s.t)}, ${hrs(s)}<br>${placeTxt(s)}</p><div class="note"><p>${dLv(s.lv)}</p></div><fieldset><legend>Combien de personnes font le cours ?</legend><div class="kinds">${Array.from({length:s.cap-s.tk},(_,i)=>`<label><input type="radio" name="qty" value="${i+1}" ${s.cap-s.tk===1?"checked":""}>${pers(i+1)}</label>`).join("")}</div></fieldset><p class="mut">${s.cap-s.tk===1?"Il ne reste qu’une place. ":""}Compte seulement ceux qui vont sur l’eau. Tu réserves pour tes 2 enfants ? Choisis 2 personnes.</p><p class="mut">Si vous ne pouvez plus venir, annule au moins ${lim()} avant pour laisser la place.</p><p id="qerr" class="dgr" role="alert"></p><div class="ft">${X("Retour")}<button class="pri" data-a="book" data-id="${s.id}">Je réserve</button></div>`)},
  async book(d){const id=+d.id,n=+$('[name=qty]:checked')?.value;if(!n)return void($("#qerr").textContent="Choisis le nombre de personnes.");close();if(await act(()=>rpc("book",{p_slot:id,p_qty:n}))){const s=slot(id);if(s)mOk(s)}},
  lvs(){mLvs()},
  add(d){const s=slot(+d.id);if(s)mAdd(s)},
