@@ -17,6 +17,7 @@ create table public.students(
   abs   int not null default 0 check(abs>=0),
   lic   boolean not null default false,
   adh   boolean not null default false,
+  welcome boolean not null default false,                              -- message de bienvenue préparé
   created_at timestamptz not null default now());
 
 create table public.slots(
