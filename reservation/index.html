@@ -99,6 +99,7 @@ main.wk1{max-width:1100px}
 body.busy{cursor:progress}body.busy button{pointer-events:none}
 .okp{text-align:center}.okp h2{font-size:34px}.ck{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:#187a43;color:#fff;font-size:42px;line-height:72px;font-weight:700}
 .rc{border:2px solid var(--go);background:var(--go2);border-radius:10px;padding:12px 14px;margin:0 0 14px}.rc>*{display:block}.rc strong{font:700 24px/1.15 "Barlow Condensed",sans-serif}
+.lvs{list-style:none;padding:0;margin:0 0 14px}.lvs li{padding:9px 12px;margin-bottom:6px;border:1px solid var(--line);border-radius:8px;line-height:1.4}.lvs .on{border:2px solid var(--go)}.lvs .tag{margin-left:8px}.nv{margin:0 0 10px;padding:0;list-style:none}.nv li{margin-bottom:4px}
 .sw2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}.sw2 [aria-pressed=true]{background:#0a4a6e;color:#fff}
 .ml{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card)}.mh{border-bottom:1px solid var(--line);padding-bottom:10px;font-size:15px;overflow-wrap:anywhere}.fake{display:inline-block;padding:9px 14px;border-radius:8px;background:#0a4a6e;color:#fff;font-weight:600}
 .sw2.tri{grid-template-columns:repeat(3,1fr)}.sw2.tri button{padding:6px;line-height:1.2;font-size:15px}
@@ -117,14 +118,15 @@ const $=s=>document.querySelector(s),H=3600e3;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ACT={kite:"Kite",wing:"Wing",kf:"Kitefoil",pf:"Pumping foil"};
 const LV={
- ki:{a:"kite",n:"Kite initiation",d:"Premier cours",cap:3,dur:2},
- k1:{a:"kite",n:"Kite apprentissage 1",d:"Pilotage sur la plage, avec une voile plus puissante",cap:3,dur:2},
- k2:{a:"kite",n:"Kite apprentissage 2",d:"Vraie voile, pieds dans l’eau, nage tractée, premiers water starts",cap:3,dur:2},
- wi:{a:"wing",n:"Wing initiation",d:"Premier cours",cap:3,dur:2},
- wa:{a:"wing",n:"Wing apprentissage",d:"Du 2e au 5e cours",cap:3,dur:2},
- kf:{a:"kf",n:"Kitefoil",d:"Niveau validé par le moniteur",cap:2,dur:2},
- pf:{a:"pf",n:"Pumping foil",d:"Séance d’une heure",cap:2,dur:1}};
+ ki:{a:"kite",n:"Kite initiation",c:"1er cours",d:"Sur la plage, tu apprends à piloter la voile",cap:3,dur:2},
+ k1:{a:"kite",n:"Kite apprentissage 1",c:"2e cours",d:"Toujours sur la plage, tu pilotes une voile plus puissante",cap:3,dur:2},
+ k2:{a:"kite",n:"Kite apprentissage 2",c:"3e cours et plus",d:"Tu passes à l’eau avec une vraie voile de kite : nage tractée, puis premiers water starts (te lever sur la planche)",cap:3,dur:2},
+ wi:{a:"wing",n:"Wing initiation",c:"1er cours",d:"Tu découvres la wing",cap:3,dur:2},
+ wa:{a:"wing",n:"Wing apprentissage",c:"2e au 5e cours",d:"La suite de l’initiation",cap:3,dur:2},
+ kf:{a:"kf",n:"Kitefoil",d:"Du kite avec une planche qui vole au-dessus de l’eau. Il faut déjà savoir naviguer : le moniteur valide ton niveau",cap:2,dur:2},
+ pf:{a:"pf",n:"Pumping foil",d:"Une planche qui vole au-dessus de l’eau, sans voile : tu avances en pompant avec les jambes. Séance d’une heure",cap:2,dur:1}};
 const FIRST={kite:"ki",wing:"wi",kf:"",pf:"pf"};          // "" = le moniteur doit valider
+const dLv=k=>`${LV[k].c?`<b>${LV[k].c}.</b> `:""}${LV[k].d}.`;
 const ofAct=a=>Object.keys(LV).filter(k=>LV[k].a===a);
 const nextLv=k=>{const l=ofAct(LV[k].a);return l[l.indexOf(k)+1]};
 // heure de Guyane (UTC-3), lue avec les fonctions locales de l’appareil
@@ -211,10 +213,17 @@ const free=s=>{const n=s.cap-s.tk;return n<=0?`<span class="pill full">${s.tk}/$
 const placeTxt=s=>s.place?`Lieu : ${esc(s.place)}`:"Lieu : à préciser";
 const cls=s=>`slot ${s.lv==="pf"?"pf":""} ${s.cancel?"can":""}`;
 
+/* ---------- à quoi correspond chaque niveau ---------- */
+const bLv=`<button type="button" data-a="lvs">C’est quoi les niveaux ?</button>`;
+function mLvs(){const my=st.side==="cli"?Object.values(me().lv):[];
+ modal(`<h2>Les niveaux</h2><p class="mut">On commence par l’initiation, puis on avance étape par étape. C’est le moniteur qui te fait passer au niveau suivant.</p>
+ ${Object.entries(ACT).map(([a,t])=>`<h3>${t}</h3><ol class="lvs">${ofAct(a).map(k=>`<li class="${my.includes(k)?"on":""}">${LV[k].c?`<span class="mut">${LV[k].c}</span><br>`:""}<b>${LV[k].n}</b>${my.includes(k)?`<span class="tag g">Ton niveau</span>`:""}<br>${LV[k].d}.</li>`).join("")}</ol>`).join("")}
+ <p class="mut">Tu as déjà pris des cours ailleurs ? Dis-le au moniteur, il réglera ton niveau.</p><div class="ft">${X("Fermer")}</div>`)}
+
 /* ---------- côté client ---------- */
 const fFiche=()=>`<div class="two"><label class="f">Prénom<input name="first" required maxlength="40" autocomplete="given-name"></label><label class="f">Nom<input name="last" required maxlength="40" autocomplete="family-name"></label></div>
  <label class="f">Téléphone <small>(WhatsApp de préférence)</small><input name="tel" type="tel" required maxlength="20" autocomplete="tel"></label>`;
-const fAct=()=>`<fieldset><legend>Ce que tu veux faire</legend><div class="acts">${Object.entries(ACT).map(([k,v])=>`<label class="chk"><input type="checkbox" name="act" value="${k}">${v}</label>`).join("")}</div></fieldset>`;
+const fAct=()=>`<fieldset><legend>Ce que tu veux faire</legend><div class="acts">${Object.entries(ACT).map(([k,v])=>`<label class="chk"><input type="checkbox" name="act" value="${k}">${v}</label>`).join("")}</div><p class="mut">Ton 1er cours, c’est l’initiation. Ensuite, tu passes en apprentissage. ${bLv}</p></fieldset>`;
 const fLog=n=>`<label class="f">E-mail <small>(pour te connecter)</small><input name="mail" type="email" required maxlength="120" autocomplete="email"></label>
  <label class="f">Mot de passe${n?" <small>(8 caractères minimum)</small>":""}<input name="pw" type="password" required minlength="${n?8:1}" maxlength="72" autocomplete="${n?"new-password":"current-password"}"></label>`;
 function vSign(){
@@ -234,7 +243,7 @@ function vSlots(){
   const c=closed(s);
   return `<div class="my ${f||c?"gone":""}"><strong>${hrs(s)}</strong>${n}${s.place?`<br>${esc(s.place)}`:""}${free(s)}${f?"":c?`<span class="mut">Trop tard pour réserver</span>`:`<button class="pri" data-a="ask" data-id="${s.id}" aria-label="Réserver ${n}, ${fDay(s.t)}, ${hrs(s)}">Réserver</button>`}</div>`};
  const can=l.filter(s=>lv.includes(s.lv)&&!s.cancel&&!s.ids.includes(m.id)&&!closed(s)&&s.tk<s.cap).length;
- return `<h2>Salut ${esc(m.first)} !</h2><p class="mut">Ton niveau : ${lv.map(k=>LV[k].n).join(", ")||"à valider"}. ${can?`Tu peux prendre ${can} créneau${can>1?"x":""}`:"Aucun autre créneau libre pour toi en ce moment"}. Réservation jusqu’à ${lim()} avant.</p>
+ return `<h2>Salut ${esc(m.first)} !</h2>${lv.length?`<ul class="nv">${lv.map(k=>`<li><b>${LV[k].n}</b>${LV[k].c?` (${LV[k].c})`:""} : ${LV[k].d}.</li>`).join("")}</ul>`:""}<div class="bar">${bLv}</div><p class="mut">${can?`Tu peux prendre ${can} créneau${can>1?"x":""}`:"Aucun autre créneau libre pour toi en ce moment"}. Réservation jusqu’à ${lim()} avant.</p>
  <div class="legend"><span><i class="kg"></i>Pour toi</span><span><i class="kb"></i>✅ Réservé par toi</span><span><i class="ko"></i>Autres niveaux</span></div>
  ${wait.length?`<div class="note"><p><b>${wait.join(", ")}</b> : le moniteur doit d’abord valider ton niveau.</p></div>`:""}
  <div class="wk">${Array.from({length:DAYS+1},(_,d)=>{const day=l.filter(s=>dayKey(s.t)===dayKey(at(d,0)));if(!d&&!day.length)return"";
@@ -243,9 +252,9 @@ function vSlots(){
 const myL=()=>live().filter(s=>s.ids.includes(st.me));
 function vMine(){const l=myL();return `<h2>Mes cours</h2>${l.length?byDay(l,s=>`<div class="${cls(s)}"><div class="t"><strong>${hrs(s)} · ${LV[s.lv].n}</strong><span class="mut">${placeTxt(s)}</span></div>${s.cancel?`<span class="tag r">Annulé : ${esc(s.cancel)}</span><button data-a="tab" data-v="slots">Choisir un autre créneau</button>`:closed(s)?`<span class="tag g">✅ Réservé pour ${pers(s.q[st.me])}</span><span class="mut">Trop tard pour annuler ici : appelle le moniteur.</span>`:`<span class="tag g">✅ Réservé pour ${pers(s.q[st.me])}</span><button class="dgr" data-a="leave" data-id="${s.id}">${s.q[st.me]>1?"Annuler mes places":"Annuler ma place"}</button>`}${s.cancel?"":`<div class="who"><button data-a="ics" data-id="${s.id}">Ajouter à mon agenda</button></div>`}</div>`):`<div class="note"><p>Tu n’as pas encore de cours réservé.</p></div><button class="pri" data-a="tab" data-v="slots">Voir les créneaux</button>`}`}
 function vMe(){const m=me();return `<h2>${esc(full(m))}</h2><p class="mut">${esc(m.tel)} · ${esc(m.mail)}</p><dl>
- ${Object.entries(m.lv).map(([a,k])=>`<dt>${ACT[a]}</dt><dd>${k?LV[k].n:"À valider"}</dd>`).join("")}
+ ${Object.entries(m.lv).map(([a,k])=>`<dt>${ACT[a]}</dt><dd>${k?LV[k].n:"À valider par le moniteur"}</dd>`).join("")}
  <dt>Cours faits</dt><dd>${m.n}</dd><dt>Séances payées</dt><dd>${m.paid}</dd><dt>Licence</dt><dd>${m.lic?"✅ Prise":"À prendre"}</dd><dt>Adhésion au club</dt><dd>${m.adh?"✅ Prise":"À partir du 2e cours"}</dd></dl>
- <p class="mut">C’est le moniteur qui met à jour ton niveau et tes paiements.</p><button data-a="out">Me déconnecter</button>`}
+ <p class="mut">C’est le moniteur qui met à jour ton niveau et tes paiements.</p><div class="bar">${bLv}</div><button data-a="out">Me déconnecter</button>`}
 
 /* ---------- côté moniteur ---------- */
 function vWeek(){
@@ -417,8 +426,9 @@ const A={
  tab(d){st.tab=d.v;render();scrollTo(0,0);sync()},close,
  sgn(d){sign=d.v;render()},
  async out(){try{await req("/auth/v1/logout?scope=local",{m:"POST"},ses.a)}catch(e){}setSes(null);st={side:"",tab:"",me:null,stu:[],slots:[],feed:[]};snap="";sign="log";q="";render();scrollTo(0,0)},
- ask(d){const s=slot(+d.id);modal(`<h2>Réserver ce cours ?</h2><p><b>${LV[s.lv].n}</b><br>${fDay(s.t)}, ${hrs(s)}<br>${placeTxt(s)}</p><fieldset><legend>Combien de personnes font le cours ?</legend><div class="kinds">${Array.from({length:s.cap-s.tk},(_,i)=>`<label><input type="radio" name="qty" value="${i+1}" ${s.cap-s.tk===1?"checked":""}>${pers(i+1)}</label>`).join("")}</div></fieldset><p class="mut">${s.cap-s.tk===1?"Il ne reste qu’une place. ":""}Compte seulement ceux qui vont sur l’eau. Tu réserves pour tes 2 enfants ? Choisis 2 personnes.</p><p class="mut">Si vous ne pouvez plus venir, annule au moins ${lim()} avant pour laisser la place.</p><p id="qerr" class="dgr" role="alert"></p><div class="ft">${X("Retour")}<button class="pri" data-a="book" data-id="${s.id}">Je réserve</button></div>`)},
+ ask(d){const s=slot(+d.id);modal(`<h2>Réserver ce cours ?</h2><p><b>${LV[s.lv].n}</b><br>${fDay(s.t)}, ${hrs(s)}<br>${placeTxt(s)}</p><div class="note"><p>${dLv(s.lv)}</p></div><fieldset><legend>Combien de personnes font le cours ?</legend><div class="kinds">${Array.from({length:s.cap-s.tk},(_,i)=>`<label><input type="radio" name="qty" value="${i+1}" ${s.cap-s.tk===1?"checked":""}>${pers(i+1)}</label>`).join("")}</div></fieldset><p class="mut">${s.cap-s.tk===1?"Il ne reste qu’une place. ":""}Compte seulement ceux qui vont sur l’eau. Tu réserves pour tes 2 enfants ? Choisis 2 personnes.</p><p class="mut">Si vous ne pouvez plus venir, annule au moins ${lim()} avant pour laisser la place.</p><p id="qerr" class="dgr" role="alert"></p><div class="ft">${X("Retour")}<button class="pri" data-a="book" data-id="${s.id}">Je réserve</button></div>`)},
  async book(d){const id=+d.id,n=+$('[name=qty]:checked')?.value;if(!n)return void($("#qerr").textContent="Choisis le nombre de personnes.");close();if(await act(()=>rpc("book",{p_slot:id,p_qty:n}))){const s=slot(id);if(s)mOk(s)}},
+ lvs(){mLvs()},
  add(d){const s=slot(+d.id);if(s)mAdd(s)},
  wmsg(d){const s=slot(+d.id);mWa(s,stu(d.s),d.v||(s.cancel?"no":"conf"))},
  wsent(d){act(()=>patch(eq(d.id,d.s),{sent:true}))},
