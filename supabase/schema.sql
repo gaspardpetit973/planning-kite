@@ -18,6 +18,7 @@ create table public.students(
   lic   boolean not null default false,
   adh   boolean not null default false,
   welcome boolean not null default false,                              -- message de bienvenue préparé
+  etat text not null default '' check(etat in('','rider','pause')),   -- '' = nouveau ou en apprentissage selon les cours faits ; pause = ne revient plus
   created_at timestamptz not null default now());
 
 create table public.slots(
@@ -150,7 +151,7 @@ begin
   if not public.is_admin() then raise exception 'INTERDIT'; end if;
   if p_v is null or p_v not in('ok','abs') then raise exception 'VALEUR'; end if;
   update public.bookings set roll=p_v where slot_id=p_slot and student_id=p_student and roll='' returning qty into k;
-  if found then update public.students set n=n+case when p_v='ok' then k else 0 end, abs=abs+(p_v='abs')::int where id=p_student; end if;
+  if found then update public.students set n=n+case when p_v='ok' then k else 0 end, abs=abs+(p_v='abs')::int, etat=case when p_v='ok' and etat='pause' then '' else etat end where id=p_student; end if;
 end $$;
 
 -- le moniteur place quelqu'un lui-même : sans limite de 24 h ni de niveau ; la personne doit avoir un compte
