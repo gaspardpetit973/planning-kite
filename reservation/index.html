@@ -89,6 +89,8 @@ main.wide{max-width:1400px;padding-left:max(16px,2.5vw);padding-right:max(16px,2
 /* une couleur par activité */
 .a-kite{--a:#b0470b}.a-wing{--a:#0b5fa5}.a-kf{--a:#a8195f}.a-pf{--a:#5a3fb0}
 .ac{display:inline-block;background:var(--a);color:#fff;border-radius:6px;padding:2px 9px;font-weight:600;font-size:15px;line-height:1.35}.dot{background:var(--a)}
+/* trait : heures exactes du cours, même quand le bloc est plus large */
+.lesw{grid-column:1/-1;display:grid;grid-template-columns:inherit;column-gap:2px}.at{height:7px;border-radius:4px;background:var(--a);margin-bottom:3px}
 .les{border-radius:8px;padding:9px 11px;background:var(--a);color:#fff;font-size:15px;line-height:1.35}.les.can{background:#5d6a72;border-left:7px solid var(--a)}.les .pill{border:1px solid #ffffffa6}
 .les strong{display:block;font:700 20px/1.15 "Barlow Condensed",sans-serif;margin-bottom:4px}.les .row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .les button{min-height:38px;padding:3px 11px;font-size:14px;background:#ffffff22;color:#fff;border-color:#ffffff66}
@@ -313,7 +315,7 @@ function dayBoard(d,l){
  const t0=at(d,0),day=l.filter(s=>dayKey(s.t)===dayKey(t0)),te=tidePk().filter(e=>dayKey(e.ms)===dayKey(t0));
  return `<section class="bd"><div class="dh"><h3>${fDay(t0)}</h3><span>${d===0?"aujourd’hui · ":d===1?"demain · ":""}${day.length?day.length+" créneau"+(day.length>1?"x":""):"rien d’ouvert"}</span></div>
  <div class="tides">${te.map(e=>`<span class="${e.hi?"pm":"bm"}">${e.hi?"Pleine mer":"Basse mer"} ${hm(e.ms)} (${sg(e.v)} m)</span>`).join("")}</div>
- <div class="halves">${half(d,8,13,"Matin",day)}${half(d,13,18,"Après-midi",day)}</div></section>`}
+ <div class="halves">${half(d,8,12,"Matin",day)}${half(d,12,18,"Après-midi",day)}</div></section>`}
 function half(d,a,b,name,day){
  const n=b-a,hs=Array.from({length:n},(_,i)=>a+i),row=(lb,f)=>`<div class="grid" style="--n:${n}"><span class="lb">${lb}</span>${hs.map(f).join("")}</div>`;
  const ss=day.filter(s=>{const h=new Date(s.t).getHours();return h>=a&&h<b}),open=now()<at(d,b-1);
@@ -322,10 +324,10 @@ function half(d,a,b,name,day){
  ${row("Ciel<br>pluie",h=>{const x=hx(d,h);return!x||x.cc==null?`<div class="sk" style="--c:0">–</div>`:`<div class="sk" style="--c:${x.cc/100}">${x.code>=95?`<span class="storm">orage</span>`:""}<span>${x.cc}%</span><span>${x.r>=.1?nf(x.r):"·"}</span></div>`})}
  ${row("Marée<br>m",h=>{const t=at(d,h)+H/2,v=tideAt(t);return v==null?`<div class="td">–</div>`:`<div class="td ${v>=0?"h":"l"}"><b>${sg(v)}</b>${(tideAt(t+H/2)??v)>(tideAt(t-H/2)??v)?"↗":"↘"}</div>`})}
  ${row("Vagues<br>m · s",h=>{const x=hx(d,h);return x?.wh==null?`<div class="wv">–</div>`:`<div class="wv"><b>${nf(x.wh)}</b>${Math.round(x.wp)}s</div>`})}`:""}
- ${ss.length?`<div class="sess" style="--n:${n}">${ss.map(s=>{const sp=Math.min(n,Math.max(s.dur,3)),c=Math.min(new Date(s.t).getHours()-a,n-sp)+2;
-  return `<div class="les ${aC(s.lv)} ${s.cancel?"can":""}" style="grid-column:${c}/span ${sp}"><strong>${hrs(s)} · ${LV[s.lv].n}</strong>${s.cancel?`<b>Annulé : ${esc(s.cancel)}</b>`:free(s)}${s.place?`<div>Lieu : ${esc(s.place)}</div>`:""}
+ ${ss.length?`<div class="sess" style="--n:${n}">${ss.map(s=>{const h0=new Date(s.t).getHours()-a,sp=Math.min(n,Math.max(s.dur,n>5?4:3)),c=Math.min(h0,n-sp)+2;
+  return `<div class="lesw ${aC(s.lv)}"><i class="at" style="grid-column:${h0+2}/span ${Math.min(s.dur,n-h0)}"></i><div class="les ${aC(s.lv)} ${s.cancel?"can":""}" style="grid-column:${c}/span ${sp}"><strong>${hrs(s)} · ${LV[s.lv].n}</strong>${s.cancel?`<b>Annulé : ${esc(s.cancel)}</b>`:free(s)}${s.place?`<div>Lieu : ${esc(s.place)}</div>`:""}
   ${s.ids.length?`<div class="row">${s.ids.map(i=>`<button data-a="wmsg" data-id="${s.id}" data-s="${i}" aria-label="Écrire à ${esc(stu(i).first)}, ${pers(s.q[i])}${s.sent?.[i]?", message déjà préparé":""}">💬 ${esc(stu(i).first)}${s.q[i]>1?` ×${s.q[i]}`:""}${s.sent?.[i]?" ✓":""}</button>`).join("")}</div>`:""}
-  ${s.cancel?"":`<div class="row">${s.tk<s.cap?`<button data-a="add" data-id="${s.id}" aria-label="Ajouter quelqu’un, ${LV[s.lv].n}, ${fDay(s.t)}, ${hrs(s)}">+ Ajouter quelqu’un</button>`:""}<button data-a="edit" data-id="${s.id}">Modifier</button><button data-a="cancel" data-id="${s.id}">Annuler</button></div>`}</div>`}).join("")}</div>`:""}
+  ${s.cancel?"":`<div class="row">${s.tk<s.cap?`<button data-a="add" data-id="${s.id}" aria-label="Ajouter quelqu’un, ${LV[s.lv].n}, ${fDay(s.t)}, ${hrs(s)}">+ Ajouter quelqu’un</button>`:""}<button data-a="edit" data-id="${s.id}">Modifier</button><button data-a="cancel" data-id="${s.id}">Annuler</button></div>`}</div></div>`}).join("")}</div>`:""}
  ${open?`<button class="add" data-a="new" data-d="${d}" data-h="${a===8?9:14}" aria-label="Ajouter un créneau, ${fDay(at(d,0))}, ${name.toLowerCase()}">+ Ajouter un créneau</button>`:""}</div>`}
 let q="";
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
