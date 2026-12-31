@@ -58,7 +58,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0}
 .prop{border:1px dashed var(--kite);border-left-width:5px;background:none}
 dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0 0 16px}dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dd{text-align:right;font-weight:600}
 .stu{border-bottom:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
-/* suivi : blanc nouveau, jaune en apprentissage, vert rider, gris ne revient plus */
+/* suivi : blanc nouveau, jaune en progression, vert rider, gris ne revient plus */
 .e-new{--e:var(--bg);--eb:var(--line)}.e-app{--e:color-mix(in srgb,var(--mid) 26%,var(--bg));--eb:#d9a800}.e-rider{--e:color-mix(in srgb,var(--go) 26%,var(--bg));--eb:var(--go)}.e-pause{--e:color-mix(in srgb,var(--mut) 22%,var(--bg));--eb:var(--mut)}
 #list .stu{background:var(--e);border:1px solid var(--eb);border-left-width:9px;border-radius:8px;padding:11px 12px;margin-bottom:8px}.stu .tag{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
 .fe{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.fe button{background:var(--e);border:2px solid var(--eb);padding:5px 12px;font-size:15px}.fe [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
@@ -130,10 +130,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const ACT={kite:"Kite",wing:"Wing",kf:"Kitefoil",pf:"Pumping foil"};
 const LV={
  ki:{a:"kite",n:"Kite initiation",c:"1er cours",d:"Sur la plage, tu apprends à piloter la voile",cap:3,dur:2},
- k1:{a:"kite",n:"Kite apprentissage 1",c:"2e cours",d:"Toujours sur la plage, tu pilotes une voile plus puissante. En plus, on fait du skate sur la plage",cap:3,dur:2},
- k2:{a:"kite",n:"Kite apprentissage 2",c:"3e cours et plus",d:"Tu passes à l’eau avec une vraie voile de kite : nage tractée, puis premiers water starts (te lever sur la planche)",cap:3,dur:2},
+ k1:{a:"kite",n:"Kite niveau 1",c:"2e cours",d:"Toujours sur la plage, tu pilotes une voile plus puissante. En plus, on fait du skate sur la plage",cap:3,dur:2},
+ k2:{a:"kite",n:"Kite niveau 2",c:"3e cours et plus",d:"Tu passes à l’eau avec une vraie voile de kite : nage tractée, puis premiers water starts (te lever sur la planche)",cap:3,dur:2},
  wi:{a:"wing",n:"Wing initiation",c:"1er cours",d:"Sur une grosse planche stable, type paddle. Tu apprends à piloter la voile, à monter sur la planche et à faire tes premiers allers-retours",cap:3,dur:2},
- wa:{a:"wing",n:"Wing apprentissage",c:"2e au 5e cours",d:"Sur une vraie planche de wing, plus petite et plus réactive, avec un foil en dessous. Tu apprends les demi-tours, à remonter au vent avec un foil et à revenir à ton point de départ. Vers le 5e cours, tu essaies tes premiers vols",cap:3,dur:2},
+ wa:{a:"wing",n:"Wing niveau 1",c:"2e au 5e cours",d:"Sur une vraie planche de wing, plus petite et plus réactive, avec un foil en dessous. Tu apprends les demi-tours, à remonter au vent avec un foil et à revenir à ton point de départ. Vers le 5e cours, tu essaies tes premiers vols",cap:3,dur:2},
  kf:{a:"kf",n:"Kitefoil",d:"Du kite avec une planche qui vole au-dessus de l’eau. Il faut déjà savoir naviguer : le moniteur valide ton niveau",cap:2,dur:2},
  pf:{a:"pf",n:"Pumping foil",d:"Une planche qui vole au-dessus de l’eau, sans voile : tu avances en pompant avec les jambes. Séance d’une heure",cap:2,dur:1}};
 const FIRST={kite:"ki",wing:"wi",kf:"",pf:"pf"};          // "" = le moniteur doit valider
@@ -250,7 +250,7 @@ function mLvs(){const my=st.side==="cli"?Object.values(me().lv):[];
 /* ---------- côté client ---------- */
 const fFiche=()=>`<div class="two"><label class="f">Prénom<input name="first" required maxlength="40" autocomplete="given-name"></label><label class="f">Nom<input name="last" required maxlength="40" autocomplete="family-name"></label></div>
  <label class="f">Téléphone <small>(WhatsApp de préférence)</small><input name="tel" type="tel" required maxlength="20" autocomplete="tel"></label>`;
-const fAct=()=>`<fieldset><legend>Ce que tu veux faire</legend><div class="acts">${Object.entries(ACT).map(([k,v])=>`<label class="chk"><input type="checkbox" name="act" value="${k}">${v}</label>`).join("")}</div><p class="mut">Ton 1er cours, c’est l’initiation. Ensuite, tu passes en apprentissage. ${bLv}</p></fieldset>`;
+const fAct=()=>`<fieldset><legend>Ce que tu veux faire</legend><div class="acts">${Object.entries(ACT).map(([k,v])=>`<label class="chk"><input type="checkbox" name="act" value="${k}">${v}</label>`).join("")}</div><p class="mut">Ton 1er cours, c’est l’initiation. Ensuite, tu passes au niveau 1. ${bLv}</p></fieldset>`;
 const fLog=n=>`<label class="f">E-mail <small>(pour te connecter)</small><input name="mail" type="email" required maxlength="120" autocomplete="email"></label>
  <label class="f">Mot de passe${n?" <small>(8 caractères minimum)</small>":""}<input name="pw" type="password" required minlength="${n?8:1}" maxlength="72" autocomplete="${n?"new-password":"current-password"}"></label>`;
 function vSign(){
@@ -367,8 +367,8 @@ const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 // numéro d'arrivée : rang par date d'inscription parmi les élèves présents
 const rank=()=>new Map([...st.stu].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||(a.id<b.id?-1:1)).map((s,i)=>[s.id,i+1]));
 const since=s=>new Date(nv(s.created_at)).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}).replace(/^1 /,"1er ");
-const ET={new:"Nouveaux",app:"En apprentissage",rider:"Riders",pause:"Ne reviennent plus"};let fe="";
-// quelqu'un noté « ne revient plus » qui a un cours à venir repasse en apprentissage
+const ET={new:"Nouveaux",app:"En progression",rider:"Riders",pause:"Ne reviennent plus"};let fe="";
+// quelqu'un noté « ne revient plus » qui a un cours à venir repasse en progression
 const etat=s=>s.etat==="rider"?"rider":s.etat==="pause"&&!live().some(c=>!c.cancel&&c.ids.includes(s.id))?"pause":s.n?"app":"new";
 const feBar=()=>`<div class="fe" role="group" aria-label="Filtrer les élèves"><button data-a="fe" data-v="" aria-pressed="${!fe}" style="--e:var(--bg);--eb:var(--ink)">Tous ${st.stu.length}</button>${Object.entries(ET).map(([k,t])=>`<button class="e-${k}" data-a="fe" data-v="${k}" aria-pressed="${fe===k}">${t} ${st.stu.filter(s=>etat(s)===k).length}</button>`).join("")}</div>`;
 function stuList(){const rk=rank(),l=st.stu.filter(s=>(!fe||etat(s)===fe)&&norm(full(s)+" "+s.tel).includes(norm(q))).sort((a,b)=>rk.get(b.id)-rk.get(a.id));
@@ -407,7 +407,7 @@ function mStu(id){const s=stu(id),b=live().filter(c=>c.ids.includes(id)&&!c.canc
  ${Object.keys(s.lv).map(a=>`<label class="f">Niveau ${ACT[a].toLowerCase()}<select name="lv_${a}">${FIRST[a]===""?`<option value="">À valider</option>`:""}${ofAct(a).map(k=>`<option value="${k}" ${k===s.lv[a]?"selected":""}>${LV[k].n}</option>`).join("")}</select></label>`).join("")}
  <div class="two"><label class="f">Cours faits<input name="n" type="number" min="0" max="99" value="${s.n}"></label><label class="f">Séances payées<input name="paid" type="number" min="0" max="99" value="${s.paid}"></label></div>
  <div class="acts"><label class="chk"><input type="checkbox" name="lic" ${s.lic?"checked":""}>Licence</label><label class="chk"><input type="checkbox" name="adh" ${s.adh?"checked":""}>Adhésion</label></div>
- <fieldset><legend>Où en est l’élève ?</legend><div class="kinds es">${[["",s.n?"app":"new",s.n?"En apprentissage":"Nouveau"],["rider","rider","🤙 Rider : cours terminés"],["pause","pause","Ne revient plus"]].map(([v,c,t])=>`<label class="e-${c}"><input type="radio" name="etat" value="${v}" ${v===s.etat?"checked":""}>${t}</label>`).join("")}</div></fieldset>
+ <fieldset><legend>Où en est l’élève ?</legend><div class="kinds es">${[["",s.n?"app":"new",s.n?"En progression":"Nouveau"],["rider","rider","🤙 Rider : cours terminés"],["pause","pause","Ne revient plus"]].map(([v,c,t])=>`<label class="e-${c}"><input type="radio" name="etat" value="${v}" ${v===s.etat?"checked":""}>${t}</label>`).join("")}</div></fieldset>
  <button type="button" data-a="wel" data-id="${id}" style="width:100%;margin-bottom:14px">👋 Message de bienvenue${s.welcome?" ✓":""}</button><p><b>Cours réservés</b></p>${b.map(c=>`<div class="roll"><b>${fDay(c.t)}, ${hrs(c)}<br><span class="mut">${LV[c.lv].n} · ${pers(c.q[id])}</span></b><button type="button" class="dgr" data-a="kick" data-id="${c.id}" data-s="${id}">Retirer</button></div>`).join("")||`<p class="mut">Aucun</p>`}<p style="margin-top:14px"><b>Cours passés</b></p><div id="hs" data-id="${id}"><p class="mut">Chargement…</p></div>
  <div class="ft"><button type="button" class="dgr" data-a="del" data-id="${id}" style="margin-right:auto">Supprimer</button>${X("Retour")}<button class="pri">Enregistrer</button></div></form>`);
  const put=h=>{const e=$("#hs");if(e?.dataset.id===id)e.innerHTML=h};
@@ -417,9 +417,9 @@ const LINK=location.origin+location.pathname.replace(/index\.html$/,"");
 const PRIX={s:70,lic:15,adh:30,pf:35};
 // par quel cours commencer, selon les activités
 const debut=acts=>{const k=!acts||acts.includes("kite"),w=!acts||acts.includes("wing");
- return k&&w?"\n• Pour ton premier cours, réserve *kite initiation* ou *wing initiation*. Ensuite, tu passeras en *apprentissage* et l’application te proposera seulement les cours de ton niveau."
-  :k?"\n• Pour ton premier cours, réserve *kite initiation*. Ensuite, tu passeras en *kite apprentissage 1*, puis *2*, et l’application te proposera seulement les cours de ton niveau."
-  :w?"\n• Pour ton premier cours, réserve *wing initiation*. Ensuite, tu passeras en *wing apprentissage* et l’application te proposera seulement ces cours-là.":""};
+ return k&&w?"\n• Pour ton premier cours, réserve *kite initiation* ou *wing initiation*. Ensuite, tu passeras au *niveau 1* et l’application te proposera seulement les cours de ton niveau."
+  :k?"\n• Pour ton premier cours, réserve *kite initiation*. Ensuite, tu passeras au *kite niveau 1*, puis au *niveau 2*, et l’application te proposera seulement les cours de ton niveau."
+  :w?"\n• Pour ton premier cours, réserve *wing initiation*. Ensuite, tu passeras au *wing niveau 1* et l’application te proposera seulement ces cours-là.":""};
 // auto : ligne pour ceux qui savent déjà naviguer
 const info=(acts,{auto=true}={})=>{const kw=!acts||acts.some(a=>a!=="pf"),pf=!acts||acts.includes("pf");
  return `📱 *Comment ça marche ?*\n• Moi, je regarde la météo et j’ouvre des créneaux pour toutes les disciplines, selon les conditions.\n• Toi, tu regardes les activités qui correspondent à ton niveau et, si tu es dispo, tu réserves.${debut(acts)}\n• Vous êtes plusieurs ? Indique bien le nombre de personnes qui font le cours.\n• Pas de réservation de dernière minute : réserve au moins ${lim()} avant. Après, le cours se ferme. Pareil pour annuler.\n• Le cours n’est pas plein, par exemple 1/3 ? Ce n’est pas grave, tant mieux pour toi, haha 😄\n• 30 minutes avant le cours, je te dis s’il est maintenu ou annulé selon la météo.\n\n${kw?`💶 *Les tarifs (kite, wing et kitefoil)*, cours de 2 h\n• 1re session : ${PRIX.s} € + ${PRIX.lic} € de licence annuelle = *${PRIX.s+PRIX.lic} €*\n• 2e session : ${PRIX.s} € + ${PRIX.adh} € d’adhésion annuelle au club = *${PRIX.s+PRIX.adh} €*\n• Les suivantes : *${PRIX.s} €* la session\n`:""}${pf?`${kw?"• Pumping foil : ":"💶 *Le tarif*\n• Pumping foil : "}*${PRIX.pf} €* la séance d’1 h\n`:""}\n🤝 *Les avantages du club*\nAvec ton adhésion, tu rejoins notre groupe WhatsApp de plus de 200 passionnés. Tu sais quand quelqu’un va sur l’eau : on évite d’y aller tout seul et, en plus, plus on est, plus on s’amuse ! Tu es aussi convié aux journées conviviales du club.\n\n📝 *Pour ta licence*, remplis ta date de naissance, ton lieu de naissance et ton adresse postale dans l’application : onglet « Mon compte », puis « Remplir mes infos ».\n\n${auto?"Si tu es déjà autonome, on propose aussi des navigations surveillées et de la location de matériel.\n\n":""}Une question ? Écris-moi ici. À bientôt sur l’eau ! 🌊`};

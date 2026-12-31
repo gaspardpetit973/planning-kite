@@ -18,7 +18,7 @@ create table public.students(
   lic   boolean not null default false,
   adh   boolean not null default false,
   welcome boolean not null default false,                              -- message de bienvenue préparé
-  etat text not null default '' check(etat in('','rider','pause')),   -- '' = nouveau ou en apprentissage selon les cours faits ; pause = ne revient plus
+  etat text not null default '' check(etat in('','rider','pause')),   -- '' = nouveau ou en progression selon les cours faits ; pause = ne revient plus
   naiss date,                                                         -- pour la licence, rempli par le client ; lu par lui et le moniteur seulement
   adr text not null default '' check(char_length(adr)<=200),
   lieu text not null default '' check(char_length(lieu)<=80),         -- lieu de naissance
@@ -78,8 +78,8 @@ create policy moniteur   on public.events   for all    to authenticated using((s
 
 -- ---------- actions des clients (la base vérifie tout, pas l'appli) ----------
 create function public.lv_name(k text) returns text language sql immutable set search_path='' as
-$$ select case k when 'ki' then 'kite initiation' when 'k1' then 'kite apprentissage 1' when 'k2' then 'kite apprentissage 2'
-  when 'wi' then 'wing initiation' when 'wa' then 'wing apprentissage' when 'kf' then 'kitefoil' when 'pf' then 'pumping foil' end $$;
+$$ select case k when 'ki' then 'kite initiation' when 'k1' then 'kite niveau 1' when 'k2' then 'kite niveau 2'
+  when 'wi' then 'wing initiation' when 'wa' then 'wing niveau 1' when 'kf' then 'kitefoil' when 'pf' then 'pumping foil' end $$;
 create function public.when_txt(t timestamptz) returns text language sql stable set search_path='' as
 $$ select to_char(t at time zone 'America/Cayenne','DD/MM à HH24"h"') $$;
 
