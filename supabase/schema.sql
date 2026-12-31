@@ -19,6 +19,8 @@ create table public.students(
   adh   boolean not null default false,
   welcome boolean not null default false,                              -- message de bienvenue préparé
   etat text not null default '' check(etat in('','rider','pause')),   -- '' = nouveau ou en apprentissage selon les cours faits ; pause = ne revient plus
+  naiss date,                                                         -- pour la licence, rempli par le client ; lu par lui et le moniteur seulement
+  adr text not null default '' check(char_length(adr)<=200),
   created_at timestamptz not null default now());
 
 create table public.slots(
@@ -97,6 +99,19 @@ begin
   return r;
 end $$;
 
+-- infos pour la licence : le client ne change que sa date de naissance et son adresse
+create function public.my_info(p_naiss date,p_adr text) returns void
+language plpgsql security definer set search_path='' as $$
+declare m public.students;
+begin
+  select * into m from public.students where user_id=auth.uid() for update;
+  if not found then raise exception 'PAS_INSCRIT'; end if;
+  if p_naiss is null or p_naiss<date '1910-01-01' or p_naiss>current_date-365 then raise exception 'NAISSANCE'; end if;
+  if char_length(btrim(coalesce(p_adr,''))) not between 8 and 200 then raise exception 'ADRESSE'; end if;
+  update public.students set naiss=p_naiss, adr=btrim(p_adr) where id=m.id;
+  if m.naiss is null or m.adr='' then insert into public.events(txt) values(m.first||' a rempli ses infos pour la licence.'); end if;
+end $$;
+
 -- réserver : la ligne du créneau est bloquée, donc jamais deux personnes sur la dernière place
 create function public.book(p_slot bigint,p_qty int default 1) returns void
 language plpgsql security definer set search_path='' as $$
@@ -173,7 +188,7 @@ begin
 end $$;
 
 revoke execute on function public.is_admin(),public.my_student(),public.lv_name(text),public.when_txt(timestamptz),
-  public.register(text,text,text,text[]),public.book(bigint,int),public.leave(bigint),public.week(),public.roll_call(bigint,uuid,text),public.add_to(bigint,uuid,int) from public,anon,authenticated;
+  public.register(text,text,text,text[]),public.book(bigint,int),public.leave(bigint),public.week(),public.roll_call(bigint,uuid,text),public.add_to(bigint,uuid,int),public.my_info(date,text) from public,anon,authenticated;
 grant execute on function public.is_admin(),public.my_student(),public.register(text,text,text,text[]),public.book(bigint,int),
-  public.leave(bigint),public.week(),public.roll_call(bigint,uuid,text),public.add_to(bigint,uuid,int) to authenticated;
+  public.leave(bigint),public.week(),public.roll_call(bigint,uuid,text),public.add_to(bigint,uuid,int),public.my_info(date,text) to authenticated;
 commit;
