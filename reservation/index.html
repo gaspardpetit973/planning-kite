@@ -48,7 +48,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0}
 .day{border-top:1px solid var(--line);padding:12px 0 4px}.day h3{margin:0 0 8px}
 .slot{border:1px solid var(--line);border-left:7px solid var(--a);background:var(--card);border-radius:8px;padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .slot.off{opacity:.72;border-left-color:var(--mut)}.slot.can{border-left-color:var(--bad)}
-.slot .t{flex:1 1 210px}.slot .t strong{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif}.slot .t span{display:block}
+.slot .t{flex:1 1 210px}.slot .t strong{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif}.slot .t span{display:block}.slot .t .ac{display:inline-block}
 .slot .who{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px}
 .who button{min-height:40px;padding:4px 12px;font-weight:500;background:var(--bg)}
 .tag{display:inline-block!important;font-size:14px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--line);white-space:nowrap}
@@ -193,7 +193,18 @@ async function pull(){
   if(!a.length){st.side="fiche";return}
   // les autres élèves restent anonymes : on ne reçoit que leur nombre
   Object.assign(st,{side:"cli",me:a[0].id,stu:a,slots:w.map(x=>({...S1(x),ids:x.mine?[a[0].id]:[],q:{[a[0].id]:x.mine_qty},tk:x.taken})),feed:[]});
- }}
+ }
+ if(st.hu!==u)st.hist=null;
+ if(st.tab==="past"||st.tab==="mine")await loadH()}
+// cours passés : lus seulement quand on les regarde ; un client ne reçoit que les siens (règles de la base)
+async function loadH(){
+ const u=ses.u,b=await all("bookings","slot_id,student_id"),ids=[...new Set(b.map(k=>k.slot_id))],sl=[];
+ if(st.side==="mono")sl.push(...await all("slots","starts_at.desc,id"));
+ else for(let i=0;i<ids.length;i+=200)sl.push(...await db(`slots?select=*&id=in.(${ids.slice(i,i+200).join()})`));
+ const m=new Map(sl.map(x=>[x.id,S1(x)]));
+ for(const k of b){const x=m.get(k.slot_id);if(!x||!stu(k.student_id))continue;x.ids.push(k.student_id);x.q[k.student_id]=k.qty;x.tk+=k.qty;if(k.roll)x.roll[k.student_id]=k.roll}
+ if(ses?.u!==u)return;
+ st.hu=u;st.hist=[...m.values()].filter(x=>x.ids.length&&end(x)<=now()).sort((a,b)=>b.t-a.t||b.id-a.id)}
 let busy=false;
 // une action : bloque les doubles appuis, relit la base, puis affiche
 async function act(f,ok){
@@ -218,6 +229,10 @@ const stu=id=>st.stu.find(s=>s.id===id),slot=id=>st.slots.find(s=>s.id===id),me=
 const closed=s=>now()>s.t-LIMIT*H;
 const live=()=>st.slots.filter(s=>end(s)>now()&&s.t<at(DAYS+1,0)).sort((a,b)=>a.t-b.t);
 const past=()=>st.slots.filter(s=>end(s)<=now()&&!s.cancel&&s.ids.some(i=>!s.roll[i]));
+const yr=ms=>new Date(ms).getFullYear();
+const venu=(s,i)=>s.cancel?`<span class="tag r">Annulé : ${esc(s.cancel)}</span>`:s.roll[i]==="ok"?`<span class="tag g">✅ Présent</span>`:s.roll[i]==="abs"?`<span class="tag r">Absent</span>`:`<span class="tag w">Présence pas notée</span>`;
+// les cours passés d'un seul élève
+const histOf=id=>{const l=(st.hist||[]).filter(s=>s.ids.includes(id));return l.map(s=>`<div class="roll"><b>${fDay(s.t)} ${yr(s.t)}, ${hrs(s)}<br>${chip(s.lv)} <span class="mut">${pers(s.q[id])}</span></b>${venu(s,id)}</div>`).join("")||`<p class="mut">Aucun cours passé.</p>`};
 const lim=()=>LIMIT+" h";
 const byDay=(l,f)=>{const g={};l.forEach(s=>(g[dayKey(s.t)]??=[]).push(s));return Object.values(g).map(a=>`<section class="day"><h3>${fDay(a[0].t)}</h3>${a.map(f).join("")}</section>`).join("")};
 const free=s=>{const n=s.cap-s.tk;return n<=0?`<span class="pill full">${s.tk}/${s.cap} complet</span>`:`<span class="pill">${s.tk}/${s.cap} · reste ${n} place${n>1?"s":""}</span>`};
@@ -262,7 +277,7 @@ function vSlots(){
   const col=(t,am)=>{const x=day.filter(s=>(new Date(s.t).getHours()<12)===am);return `<div><h4>${t}</h4>${x.map(card).join("")||`<span class="mut" aria-label="aucun créneau">–</span>`}</div>`};
   return `<section class="wd"><h3>${fDay(at(d,0))}</h3><div class="ap">${col("Matin",true)}${col("Après-midi",false)}</div></section>`}).join("")}</div>`}
 const myL=()=>live().filter(s=>s.ids.includes(st.me));
-function vMine(){const l=myL();return `<h2>Mes cours</h2>${l.length?byDay(l,s=>`<div class="${cls(s)}"><div class="t"><strong>${hrs(s)} · ${LV[s.lv].n}</strong><span class="mut">${placeTxt(s)}</span></div>${s.cancel?`<span class="tag r">Annulé : ${esc(s.cancel)}</span><button data-a="tab" data-v="slots">Choisir un autre créneau</button>`:closed(s)?`<span class="tag g">✅ Réservé pour ${pers(s.q[st.me])}</span><span class="mut">Trop tard pour annuler ici : appelle le moniteur.</span>`:`<span class="tag g">✅ Réservé pour ${pers(s.q[st.me])}</span><button class="dgr" data-a="leave" data-id="${s.id}">${s.q[st.me]>1?"Annuler mes places":"Annuler ma place"}</button>`}${s.cancel?"":`<div class="who"><button data-a="ics" data-id="${s.id}">Ajouter à mon agenda</button></div>`}</div>`):`<div class="note"><p>Tu n’as pas encore de cours réservé.</p></div><button class="pri" data-a="tab" data-v="slots">Voir les créneaux</button>`}`}
+function vMine(){const l=myL();return `<h2>Mes cours</h2>${l.length?byDay(l,s=>`<div class="${cls(s)}"><div class="t"><strong>${hrs(s)} · ${LV[s.lv].n}</strong><span class="mut">${placeTxt(s)}</span></div>${s.cancel?`<span class="tag r">Annulé : ${esc(s.cancel)}</span><button data-a="tab" data-v="slots">Choisir un autre créneau</button>`:closed(s)?`<span class="tag g">✅ Réservé pour ${pers(s.q[st.me])}</span><span class="mut">Trop tard pour annuler ici : appelle le moniteur.</span>`:`<span class="tag g">✅ Réservé pour ${pers(s.q[st.me])}</span><button class="dgr" data-a="leave" data-id="${s.id}">${s.q[st.me]>1?"Annuler mes places":"Annuler ma place"}</button>`}${s.cancel?"":`<div class="who"><button data-a="ics" data-id="${s.id}">Ajouter à mon agenda</button></div>`}</div>`):`<div class="note"><p>Tu n’as pas encore de cours réservé.</p></div><button class="pri" data-a="tab" data-v="slots">Voir les créneaux</button>`}<h3 style="margin-top:28px">Mes cours passés</h3>${st.hist?histOf(st.me):`<p class="mut">Chargement…</p>`}`}
 // infos pour la licence : remplies par le client, lues par le moniteur
 const needI=m=>!m.lic&&(!m.naiss||!m.adr||!m.lieu);
 const fNais=v=>{const [y,m,d]=v.slice(0,10).split("-").map(Number),x=new Date(now()),a=x.getFullYear()-y-(x.getMonth()+1<m||x.getMonth()+1===m&&x.getDate()<d?1:0);return `${String(d).padStart(2,"0")}/${String(m).padStart(2,"0")}/${y} (${a} ans)`};
@@ -286,6 +301,16 @@ function vWeek(){
  <h3>Planning</h3><div class="legend">${legA()}</div><div class="legend">${[["var(--go2)","Bon pour débuter"],["color-mix(in srgb,var(--mid) 55%,var(--bg))","Vent plus fort : niveaux avancés"],["var(--pc)","Peu de vent : pumping foil"],["color-mix(in srgb,var(--bad) 18%,var(--bg))","Dangereux"],["var(--hi)","Marée haute"],["var(--lo)","Marée basse"]].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("")}</div>
  ${wxErr?`<div class="note bad"><p>Météo indisponible pour le moment. <button data-a="wx">Réessayer</button></p></div>`:!wx?`<p class="mut">Chargement de la météo…</p>`:""}
  ${Array.from({length:DAYS+1},(_,d)=>dayBoard(d,l)).join("")}`}
+
+/* ---------- cours passés, du plus récent au plus ancien ---------- */
+let hn=40;
+function vPast(){
+ const l=st.hist;if(!l)return `<h2>Cours passés</h2><p class="mut">Chargement…</p>`;
+ const g={};l.slice(0,hn).forEach(s=>(g[dayKey(s.t).slice(0,7)]??=[]).push(s));
+ return `<h2>Cours passés</h2><p class="mut">Tous les cours finis où il y avait des inscrits, du plus récent au plus ancien. Touche un nom pour ouvrir sa fiche.</p><div class="legend">${legA()}</div>
+ ${Object.entries(g).map(([k,a])=>{const all=l.filter(s=>dayKey(s.t).slice(0,7)===k),f=all.filter(s=>!s.cancel).length,c=all.length-f;
+  return `<section class="day"><h3>${cap1(new Date(a[0].t).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}))} <span class="mut">${f} cours${c?`, ${c} annulé${c>1?"s":""}`:""}</span></h3>${a.map(s=>`<div class="${cls(s)}"><div class="t"><strong>${fDay(s.t)}, ${hrs(s)}</strong>${chip(s.lv)}${s.place?`<span class="mut">${placeTxt(s)}</span>`:""}</div>${s.cancel?venu(s):""}${s.ids.map(i=>`<div class="roll"><b${s.cancel||s.roll[i]?"":` style="flex-basis:100%"`}><button data-a="stu" data-id="${i}">${esc(full(stu(i)))}</button>${s.q[i]>1?` ${pers(s.q[i])}`:""}</b>${s.cancel?"":s.roll[i]?venu(s,i):`<button data-a="roll" data-id="${s.id}" data-s="${i}" data-v="ok">✅ Présent</button><button data-a="roll" data-id="${s.id}" data-s="${i}" data-v="abs">Absent</button>`}</div>`).join("")}</div>`).join("")}</section>`}).join("")||`<div class="note"><p>Aucun cours passé pour l’instant. Ils arriveront ici tout seuls, dès qu’un cours est fini.</p></div>`}
+ ${l.length>hn?`<button data-a="more">Voir les cours plus anciens</button>`:""}`}
 
 /* ---------- météo réelle (Open-Meteo et AROME), même calcul que index.html ---------- */
 const PROF={"kite-deb":[12,20,25],"wing-deb":[12,20,24],"kite-int":[13,24,30],"wing-int":[13,23,28],"kite-conf":[14,28,34],"wing-conf":[14,26,32],pump:[0,8,14]};
@@ -383,8 +408,10 @@ function mStu(id){const s=stu(id),b=live().filter(c=>c.ids.includes(id)&&!c.canc
  <div class="two"><label class="f">Cours faits<input name="n" type="number" min="0" max="99" value="${s.n}"></label><label class="f">Séances payées<input name="paid" type="number" min="0" max="99" value="${s.paid}"></label></div>
  <div class="acts"><label class="chk"><input type="checkbox" name="lic" ${s.lic?"checked":""}>Licence</label><label class="chk"><input type="checkbox" name="adh" ${s.adh?"checked":""}>Adhésion</label></div>
  <fieldset><legend>Où en est l’élève ?</legend><div class="kinds es">${[["",s.n?"app":"new",s.n?"En apprentissage":"Nouveau"],["rider","rider","🤙 Rider : cours terminés"],["pause","pause","Ne revient plus"]].map(([v,c,t])=>`<label class="e-${c}"><input type="radio" name="etat" value="${v}" ${v===s.etat?"checked":""}>${t}</label>`).join("")}</div></fieldset>
- <button type="button" data-a="wel" data-id="${id}" style="width:100%;margin-bottom:14px">👋 Message de bienvenue${s.welcome?" ✓":""}</button><p><b>Cours réservés</b></p>${b.map(c=>`<div class="roll"><b>${fDay(c.t)}, ${hrs(c)}<br><span class="mut">${LV[c.lv].n} · ${pers(c.q[id])}</span></b><button type="button" class="dgr" data-a="kick" data-id="${c.id}" data-s="${id}">Retirer</button></div>`).join("")||`<p class="mut">Aucun</p>`}
- <div class="ft"><button type="button" class="dgr" data-a="del" data-id="${id}" style="margin-right:auto">Supprimer</button>${X("Retour")}<button class="pri">Enregistrer</button></div></form>`)}
+ <button type="button" data-a="wel" data-id="${id}" style="width:100%;margin-bottom:14px">👋 Message de bienvenue${s.welcome?" ✓":""}</button><p><b>Cours réservés</b></p>${b.map(c=>`<div class="roll"><b>${fDay(c.t)}, ${hrs(c)}<br><span class="mut">${LV[c.lv].n} · ${pers(c.q[id])}</span></b><button type="button" class="dgr" data-a="kick" data-id="${c.id}" data-s="${id}">Retirer</button></div>`).join("")||`<p class="mut">Aucun</p>`}<p style="margin-top:14px"><b>Cours passés</b></p><div id="hs" data-id="${id}"><p class="mut">Chargement…</p></div>
+ <div class="ft"><button type="button" class="dgr" data-a="del" data-id="${id}" style="margin-right:auto">Supprimer</button>${X("Retour")}<button class="pri">Enregistrer</button></div></form>`);
+ const put=h=>{const e=$("#hs");if(e?.dataset.id===id)e.innerHTML=h};
+ loadH().then(()=>put(histOf(id)),()=>put(`<p class="mut">Impossible de charger les cours passés. Vérifie ta connexion.</p>`))}
 const LINK=location.origin+location.pathname.replace(/index\.html$/,"");
 // Tarifs du club, repris dans les messages : à changer ici
 const PRIX={s:70,lic:15,adh:30,pf:35};
@@ -477,11 +504,11 @@ function icsOf(s){const z=ms=>{const d=new Date(ms);return new Date(Date.UTC(d.g
 function render(){
  const c=st.side==="cli",ad=st.side==="mono";
  $("#sub").textContent=ad?"Espace moniteur":"Fo Kon Kite · réserve ton cours";
- const T=c?[["slots","Créneaux"],["mine","Mes cours",myL().length],["me","Mon compte",needI(me())?1:0]]:ad?[["week","Créneaux",past().length],["stus","Élèves",st.stu.filter(s=>Object.values(s.lv).includes("")).length],["msgs","Messages"]]:[];
+ const T=c?[["slots","Créneaux"],["mine","Mes cours",myL().length],["me","Mon compte",needI(me())?1:0]]:ad?[["week","Créneaux",past().length],["past","Cours passés"],["stus","Élèves",st.stu.filter(s=>Object.values(s.lv).includes("")).length],["msgs","Messages"]]:[];
  if(T.length&&!T.some(t=>t[0]===st.tab))st.tab=T[0][0];
  $("#nav").hidden=!T.length;$("#nav").innerHTML=T.map(t=>`<button data-a="tab" data-v="${t[0]}" ${t[0]===st.tab?'aria-current="page"':""}>${t[1]}${t[2]?`<i>${t[2]}</i>`:""}</button>`).join("");
- $("#main").className=T.length&&st.tab==="slots"?"wk1":T.length&&st.tab==="week"?"wide":T.length&&(st.tab==="stus"||st.tab==="msgs")?"":"cli";
- $("#main").innerHTML=T.length?({slots:vSlots,mine:vMine,me:vMe,week:vWeek,stus:vStu,msgs:vMsg})[st.tab]():vSign();
+ $("#main").className=T.length&&st.tab==="slots"?"wk1":T.length&&st.tab==="week"?"wide":T.length&&["past","stus","msgs"].includes(st.tab)?"":"cli";
+ $("#main").innerHTML=T.length?({slots:vSlots,mine:vMine,me:vMe,week:vWeek,past:vPast,stus:vStu,msgs:vMsg})[st.tab]():vSign();
  if(ad&&!wx&&!wxErr&&!wxOn){wxOn=true;loadWx()}}
 let wxOn=false;
 const eq=(d,s)=>`bookings?slot_id=eq.${d}&student_id=eq.${s}`;
@@ -507,7 +534,8 @@ const A={
    await db("slots?id=eq."+id,{m:"DELETE"});return "Créneau enlevé."}
   await patch("slots?id=eq."+id,{cancel:w});await patch("bookings?slot_id=eq."+id,{sent:false});return "Créneau annulé. Touche un nom pour prévenir l’élève sur WhatsApp."})},
  async kick(d){if(await act(()=>db(eq(d.id,d.s),{m:"DELETE"}),"Retiré du cours. Ses places sont libres."))mStu(d.s)},
- async roll(d){const s=slot(+d.id),p=stu(d.s),nx=nextLv(s.lv);
+ more(){hn+=40;const y=scrollY;render();scrollTo(0,y)},
+ async roll(d){const s=slot(+d.id)||st.hist?.find(x=>x.id===+d.id),p=stu(d.s),nx=nextLv(s.lv);
   if(!await act(()=>rpc("roll_call",{p_slot:s.id,p_student:p.id,p_v:d.v}),d.v==="abs"?`${p.first} est noté absent.`:"Présence notée."))return;
   if(d.v==="ok"&&nx&&p.lv[LV[s.lv].a]===s.lv)modal(`<h2>${esc(p.first)} passe au niveau suivant ?</h2><p>Cours fait : ${LV[s.lv].n}.</p><p>Si oui, l’élève verra les créneaux <b>${LV[nx].n}</b>.</p><div class="ft">${X("Pas encore")}<button class="pri" data-a="up" data-s="${p.id}" data-v="${nx}">Oui</button></div>`)},
  up(d){const p=stu(d.s);close();act(()=>patch("students?id=eq."+p.id,{lv:{...p.lv,[LV[d.v].a]:d.v}}),`${p.first} : ${LV[d.v].n}.`)},
